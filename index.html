@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WattBack · Evidence-Based Factory Energy Intelligence</title>
+  <meta name="description" content="WattBack: evidence-based factory energy intelligence. Static sample-data prototype for Aethermind 2026." />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Figtree', '"Noto Sans Bengali"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          },
+          colors: {
+            navy: '#073B4C',
+            ink: '#0A3042',
+            muted: '#2C4D5E',
+            line: 'rgba(255,255,255,.55)',
+            canvas: 'rgba(255,255,255,.25)',
+            brand: '#066B45',
+            mint: '#DDF8EC',
+            warn: '#D97706',
+            danger: '#DC2626'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body { font-family: Inter, "Noto Sans Bengali", system-ui, sans-serif; background: #F8FAFC; color: #0F172A; font-feature-settings: "cv11", "ss01"; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+    /* ---- Bangla typography: Noto Sans Bengali, open line-height, no letter-spacing (it breaks conjuncts and matras) ---- */
+    html[lang="bn"] body { font-family: "Noto Sans Bengali", Inter, system-ui, sans-serif; font-feature-settings: normal; line-height: 1.75; }
+    html[lang="bn"] .tracking-tight, html[lang="bn"] .eyebrow, html[lang="bn"] .nav-item, html[lang="bn"] .chip, html[lang="bn"] .btn { letter-spacing: 0; text-transform: none; }
+    html[lang="bn"] .eyebrow { text-transform: none; font-size: 12.5px; font-weight: 600; }
+    html[lang="bn"] h1 { line-height: 1.45; }
+    html[lang="bn"] p, html[lang="bn"] dd, html[lang="bn"] dt, html[lang="bn"] label { line-height: 1.75; }
+    html[lang="bn"] .mono { font-family: "JetBrains Mono", "Noto Sans Bengali", monospace; }
+
+    .surface { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; }
+    .surface-hover { transition: border-color .2s ease, box-shadow .2s ease; }
+    .surface-hover:hover { border-color: #CBD5E1; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.12); }
+    .eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: #64748B; }
+    .grid-bg { background-image: linear-gradient(to right, rgba(15,23,42,.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,.035) 1px, transparent 1px); background-size: 28px 28px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 8px; font-size: 14px; font-weight: 500; transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease, box-shadow .15s ease; white-space: nowrap; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { cursor: not-allowed; }
+    .btn-primary { background: #059669; color: #fff; box-shadow: 0 1px 2px rgba(5,150,105,.25); }
+    .btn-primary:hover:not(:disabled) { background: #047857; }
+    .btn-primary:disabled { background: #E2E8F0; color: #94A3B8; box-shadow: none; }
+    .btn-secondary { background: #fff; color: #0F172A; border: 1px solid #E2E8F0; }
+    .btn-secondary:hover:not(:disabled) { border-color: #CBD5E1; background: #F8FAFC; }
+    .btn-ghost { color: #475569; }
+    .btn-ghost:hover { background: #F1F5F9; color: #0F172A; }
+    .icon-btn { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; color: #475569; transition: background-color .15s ease; }
+    .icon-btn:hover { background: #F1F5F9; color: #0F172A; }
+
+    .chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; font-weight: 500; border: 1px solid transparent; white-space: nowrap; }
+    .chip-slate { background: #F1F5F9; color: #334155; border-color: #E2E8F0; }
+    .chip-mint { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+    .chip-warn { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+    .chip-danger { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+    .chip-navy { background: #0F172A; color: #E2E8F0; border-color: #0F172A; }
+    .dot { width: 6px; height: 6px; border-radius: 9999px; display: inline-block; }
+
+    /* Language switch */
+    .lang-switch { display: inline-flex; padding: 3px; border-radius: 9px; background: #F1F5F9; border: 1px solid #E2E8F0; }
+    .lang-btn { height: 28px; padding: 0 10px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: #64748B; transition: background-color .15s ease, color .15s ease, box-shadow .15s ease; white-space: nowrap; }
+    .lang-btn:hover { color: #0F172A; }
+    .lang-btn[aria-pressed="true"] { background: #fff; color: #0F172A; box-shadow: 0 1px 2px rgba(15,23,42,.08), 0 0 0 1px rgba(15,23,42,.04); }
+    html[lang="bn"] .lang-btn { font-size: 13px; }
+
+    /* Sidebar */
+    .nav-item { position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: 8px; color: #94A3B8; font-size: 14px; transition: background-color .15s ease, color .15s ease; }
+    .nav-item:hover { background: rgba(255,255,255,.05); color: #E2E8F0; }
+    .nav-item[aria-current="step"] { background: rgba(5,150,105,.14); color: #fff; }
+    .nav-item[aria-current="step"]::before { content: ""; position: absolute; left: -12px; top: 9px; bottom: 9px; width: 2px; border-radius: 2px; background: #10B981; }
+    .nav-item .step-n { margin-left: auto; font-size: 11px; font-family: "JetBrains Mono", monospace; color: #64748B; }
+    .nav-item[aria-current="step"] .step-n { color: #6EE7B7; }
+    .nav-item.done .step-n { color: #10B981; }
+
+    .stepper-seg { height: 2px; background: #E2E8F0; border-radius: 2px; overflow: hidden; }
+    .stepper-seg > span { display: block; height: 100%; width: 0; background: #059669; transition: width .5s cubic-bezier(.2,.7,.2,1); }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: rise .42s cubic-bezier(.2,.7,.2,1) both; }
+    .screen.leaving { display: block; animation: fall .16s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes fall { to { opacity: 0; transform: translateY(-4px); } }
+
+    .dropzone { border: 1px dashed #CBD5E1; border-radius: 10px; transition: border-color .2s ease, background-color .2s ease; }
+    .dropzone.is-over { border-color: #059669; background: #ECFDF5; }
+    .profile-card { transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
+    .profile-card[aria-checked="true"] { border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,.12); }
+
+    .bar { height: 4px; background: #E2E8F0; border-radius: 9999px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; width: 0; background: #059669; border-radius: 9999px; transition: width .2s linear; }
+    .bar.warn > span { background: #D97706; }
+
+    .redacted { background: #0F172A; border-radius: 2px; }
+    .bbox { position: absolute; border: 1.5px solid #D97706; background: rgba(217,119,6,.10); border-radius: 4px; opacity: 0; transition: opacity .2s ease, background-color .2s ease, box-shadow .2s ease; pointer-events: none; }
+    .bbox.is-active { opacity: 1; background: rgba(217,119,6,.18); box-shadow: 0 0 0 3px rgba(217,119,6,.18); }
+
+    .chart-bar, .chart-seg { transition: opacity .2s ease, filter .2s ease; }
+    .chart-group:hover .chart-bar:not(.hot), .chart-group:hover .chart-seg:not(.hot) { opacity: .45; }
+    .node { transition: r .15s ease; }
+    .node:hover { r: 6.5; }
+    [data-tip] { cursor: default; }
+
+    #tip { position: fixed; z-index: 90; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .15s ease, transform .15s ease; min-width: 150px; }
+    #tip.show { opacity: 1; transform: none; }
+
+    .overlay { position: fixed; inset: 0; z-index: 60; display: none; background: rgba(15,23,42,.45); backdrop-filter: blur(2px); opacity: 0; transition: opacity .2s ease; }
+    .overlay.open { display: flex; opacity: 1; }
+    .drawer { transform: translateX(16px); opacity: 0; transition: transform .25s cubic-bezier(.2,.7,.2,1), opacity .25s ease; }
+    .overlay.open .drawer { transform: none; opacity: 1; }
+    .modal { transform: translateY(8px) scale(.98); opacity: 0; transition: transform .22s cubic-bezier(.2,.7,.2,1), opacity .22s ease; }
+    .overlay.open .modal { transform: none; opacity: 1; }
+
+    .toast { transition: opacity .25s ease, transform .25s ease; }
+    .toast.hide { opacity: 0; transform: translateY(8px); pointer-events: none; }
+
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chev { transform: rotate(180deg); }
+    .chev { transition: transform .2s ease; }
+
+    /* =====================================================
+       DARK THEME (toggle). Scoped under html.dark, so the
+       light theme is unchanged. Navy/slate surfaces with an
+       emerald accent; no glow or glass effects.
+       The bill paper stays white in dark mode, like a printed document.
+       ===================================================== */
+    html.dark { color-scheme: dark; }
+    html.dark body { background-color: #0B1220; color: #E2E8F0; }
+    html.dark .bg-canvas { background-color: #0B1220; }
+    html.dark .grid-bg { background-image: linear-gradient(to right, rgba(148,163,184,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,.06) 1px, transparent 1px); }
+    html.dark .surface { background-color: #111B2E; border-color: #1E2A40; }
+    html.dark .surface-hover:hover { border-color: #334155; box-shadow: 0 8px 24px -12px rgba(0,0,0,.6); }
+    html.dark .bg-white { background-color: #111B2E; }
+    html.dark .bg-white\/90 { background-color: rgba(11,18,32,.92); }
+    html.dark .bg-slate-50 { background-color: #151F33; }
+    html.dark .bg-slate-100 { background-color: #1B2638; }
+    html.dark .bg-navy { background-color: #070D1A; }
+    html.dark .bg-amber-50 { background-color: #2B2008; }
+    html.dark .bg-amber-50\/50 { background-color: rgba(43,32,8,.5); }
+    html.dark .bg-mint { background-color: #0F2A24; }
+    html.dark .bg-mint\/70 { background-color: rgba(15,42,36,.7); }
+    html.dark .bg-emerald-50 { background-color: #0F2A24; }
+    html.dark .bg-red-50 { background-color: #2A1215; }
+    html.dark .text-ink, html.dark .text-slate-900, html.dark .text-slate-800 { color: #E2E8F0; }
+    html.dark .text-slate-700, html.dark .text-slate-300 { color: #CBD5E1; }
+    html.dark .text-muted, html.dark .text-slate-600, html.dark .text-slate-500, html.dark .text-slate-400 { color: #94A3B8; }
+    html.dark .text-brand { color: #34D399; }
+    html.dark .text-warn { color: #FBBF24; }
+    html.dark .text-amber-800, html.dark .text-amber-900 { color: #FCD34D; }
+    html.dark .text-emerald-700, html.dark .text-emerald-800 { color: #6EE7B7; }
+    html.dark .text-red-700 { color: #FCA5A5; }
+    html.dark .border-line { border-color: #1E2A40; }
+    html.dark .border-slate-200, html.dark .border-slate-300 { border-color: #2A3850; }
+    html.dark .border-emerald-100 { border-color: #14532D; }
+    html.dark .border-amber-200 { border-color: #6B4E0E; }
+    html.dark .bar, html.dark .stepper-seg { background-color: #1E293B; }
+    html.dark .chip-slate { background-color: #1B2638; color: #CBD5E1; border-color: #2A3850; }
+    html.dark .chip-mint { background-color: #0F2A24; color: #6EE7B7; border-color: #14532D; }
+    html.dark .chip-warn { background-color: #2B2008; color: #FCD34D; border-color: #6B4E0E; }
+    html.dark .chip-danger { background-color: #2A1215; color: #FCA5A5; border-color: #7F1D1D; }
+    html.dark .chip-navy { background-color: #E2E8F0; color: #0F172A; border-color: #E2E8F0; }
+    html.dark .btn-secondary { background-color: #111B2E; color: #E2E8F0; border-color: #2A3850; }
+    html.dark .btn-secondary:hover:not(:disabled) { background-color: #1B2638; border-color: #334155; }
+    html.dark .btn-ghost { color: #CBD5E1; }
+    html.dark .btn-ghost:hover { background-color: #1B2638; color: #F8FAFC; }
+    html.dark .btn-primary:disabled { background-color: #1E293B; color: #64748B; }
+    html.dark .icon-btn { color: #CBD5E1; }
+    html.dark .icon-btn:hover { background-color: #1B2638; color: #F8FAFC; }
+    html.dark .lang-switch { background-color: #1B2638; border-color: #2A3850; }
+    html.dark .lang-btn { color: #94A3B8; }
+    html.dark .lang-btn:hover { color: #E2E8F0; }
+    html.dark .lang-btn[aria-pressed="true"] { background-color: #334155; color: #F8FAFC; box-shadow: none; }
+    html.dark .dropzone { border-color: #2A3850; }
+    html.dark .dropzone.is-over { background-color: #0F2A24; border-color: #34D399; }
+    html.dark .profile-card[aria-checked="true"] { box-shadow: 0 0 0 3px rgba(52,211,153,.18); }
+    html.dark .overlay { background: rgba(2,6,15,.6); }
+    html.dark .redacted { background-color: #0F172A; }
+    /* Chart surfaces and text */
+    html.dark svg g[stroke="#E2E8F0"] { stroke: #1E293B; }
+    html.dark svg line[stroke="#CBD5E1"] { stroke: #334155; }
+    html.dark svg line[stroke="#0F172A"] { stroke: #64748B; }
+    html.dark svg rect[fill="#0F172A"] { fill: #334155; }
+    html.dark svg text:not(#annotA) { fill: #94A3B8; }
+    html.dark svg text#annotA { fill: #F8FAFC; }
+    /* The bill is a document: keep the paper white and its text dark */
+    html.dark [data-paper] { background-color: #FFFFFF !important; color: #0F172A !important; }
+    html.dark [data-paper] * { color: #0F172A !important; background-color: transparent !important; border-color: #CBD5E1 !important; }
+    html.dark [data-paper] .redacted { background-color: #0F172A !important; }
+    html.dark [data-paper] thead tr { background-color: #F1F5F9 !important; }
+    html.dark [data-paper] .bbox { background-color: rgba(217,119,6,.10) !important; border-color: #D97706 !important; }
+    html.dark [data-paper] .bbox.is-active { background-color: rgba(217,119,6,.18) !important; }
+    @media print {
+      html.dark #briefPrint, html.dark #briefPrint * { background: #FFFFFF !important; color: #0F172A !important; border-color: #CBD5E1 !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #briefPrint, #briefPrint * { visibility: visible !important; }
+      #briefPrint { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+    }
+
+    /* =====================================================
+       LIQUID GLASS · RENEWABLE ENERGY (Frutiger Aero, modernised)
+       Sky + leaf + sun palette, frosted panels with specular rims,
+       glossy pill buttons. Dark mode becomes a night wind farm.
+       ===================================================== */
+    :root { --bar-h: 32px; --g1: rgba(255,255,255,.66); --g2: rgba(255,255,255,.26); --gedge: rgba(255,255,255,.78); --gin: rgba(255,255,255,.34); --gmodal: rgba(244,252,250,.9); --gshadow: rgba(7,90,120,.30); }
+    html.dark { --g1: rgba(14,52,66,.62); --g2: rgba(8,34,46,.42); --gedge: rgba(150,225,235,.28); --gin: rgba(255,255,255,.07); --gmodal: rgba(8,32,44,.92); --gshadow: rgba(0,0,0,.5); }
+    html { background: #bfe9f7; }
+    html body { background: transparent; font-family: Figtree, "Noto Sans Bengali", system-ui, sans-serif; font-feature-settings: normal; color: #0A3042; }
+    html.dark body { background: transparent; color: #E2F4F6; }
+    html.dark .bg-canvas { background-color: transparent; }
+
+    #scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+      background: radial-gradient(ellipse 46% 36% at 84% 6%, #FFF6BF 0, rgba(255,246,191,0) 62%), linear-gradient(180deg, #74CBF1 0%, #A9E6E8 52%, #D8F5C6 100%); }
+    html.dark #scene { background: radial-gradient(ellipse 34% 26% at 16% 8%, rgba(190,235,255,.28), transparent 62%), linear-gradient(180deg, #03182A 0%, #06363F 62%, #0A4B3B 100%); }
+    #hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 46vh; min-height: 260px; }
+    html.dark #hills { filter: brightness(.34) saturate(.9); }
+    .orb { position: absolute; border-radius: 50%; background: radial-gradient(circle at 30% 28%, rgba(255,255,255,.95) 0, rgba(255,255,255,.35) 22%, rgba(120,215,245,.22) 55%, rgba(255,255,255,.08) 100%); box-shadow: inset 0 -8px 18px rgba(30,150,200,.25), 0 10px 40px rgba(30,150,200,.18); }
+    .o1 { width: 220px; height: 220px; left: 6%; top: 14%; } .o2 { width: 120px; height: 120px; right: 14%; top: 42%; } .o3 { width: 70px; height: 70px; left: 44%; top: 8%; }
+    html.dark .orb { opacity: .28; }
+    .blades { animation: spin 30s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .blades { animation: none !important; } }
+
+    /* Frosted panels */
+    html body .surface, html body .glass-head, html body .modal, html body .drawer {
+      background: linear-gradient(155deg, var(--g1), var(--g2)); border: 1px solid var(--gedge);
+      backdrop-filter: blur(20px) saturate(1.7); -webkit-backdrop-filter: blur(20px) saturate(1.7);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(255,255,255,.18), 0 14px 34px -14px var(--gshadow); }
+    html.dark body .surface, html.dark body .glass-head, html.dark body .modal, html.dark body .drawer { box-shadow: inset 0 1px 0 rgba(190,240,250,.22), 0 14px 34px -14px var(--gshadow); }
+    html body .surface { border-radius: 22px; }
+    html body .modal, html body .drawer { background: var(--gmodal); border-radius: 24px; }
+    html body .drawer { border-radius: 24px 0 0 24px; }
+    html body .glass-head { border-radius: 0; border-width: 0 0 1px; }
+    html body .surface-hover:hover { border-color: #fff; box-shadow: inset 0 1px 0 #fff, 0 18px 40px -14px var(--gshadow); transform: translateY(-1px); }
+    .surface-hover { transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+    html body .bg-white:not([data-paper]), html body .bg-slate-50, html body .bg-slate-100 { background-color: var(--gin); }
+    html body .rounded-lg.border.bg-white:hover, html body .file-row:hover { background-color: rgba(255,255,255,.7); }
+    html body .border-line, html body .border-slate-200 { border-color: var(--gedge); }
+    html body .grid-bg { background-image: linear-gradient(to right, rgba(255,255,255,.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.4) 1px, transparent 1px); }
+    html body #sampleBar { background: rgba(255,244,210,.72); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,.7); }
+    html.dark body #sampleBar { background: rgba(60,45,8,.7); }
+    html body #sidebar { background: linear-gradient(180deg, rgba(5,70,98,.66), rgba(6,92,78,.58)); backdrop-filter: blur(24px) saturate(1.5); border-right: 1px solid rgba(255,255,255,.4); border-radius: 0 26px 26px 0; box-shadow: inset -1px 0 0 rgba(255,255,255,.2), 18px 0 40px -20px rgba(4,60,80,.45); }
+    html body #sidebar .border-white\/5 { border-color: rgba(255,255,255,.18); }
+    html body .nav-item { color: #D3EEF2; border-radius: 12px; }
+    html body .nav-item:hover { background: rgba(255,255,255,.14); color: #fff; }
+    html body .nav-item[aria-current="step"] { background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.12)); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 6px 16px -8px rgba(0,40,40,.5); }
+    html body .nav-item[aria-current="step"]::before { background: #7CF2B8; box-shadow: 0 0 10px #7CF2B8; left: -10px; }
+    html body .nav-item .step-n { color: #9CCFD8; }
+
+    /* Glossy Aero pills */
+    html body .btn, html body .lang-switch, html body .lang-btn { border-radius: 999px; }
+    html body .btn-primary { background: linear-gradient(180deg, #7BF0B4 0%, #20BC82 48%, #0E9A66 52%, #2CC890 100%); border: 1px solid rgba(255,255,255,.65); color: #fff; text-shadow: 0 1px 1px rgba(0,70,45,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 8px 18px -6px rgba(14,154,102,.65); }
+    html body .btn-primary:hover:not(:disabled) { filter: brightness(1.07) saturate(1.1); background: linear-gradient(180deg, #7BF0B4 0%, #20BC82 48%, #0E9A66 52%, #2CC890 100%); }
+    html body .btn-primary:disabled { background: rgba(255,255,255,.32); color: #5E8594; border: 1px solid rgba(255,255,255,.55); text-shadow: none; box-shadow: none; }
+    html body .btn-secondary { background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.35)); border: 1px solid rgba(255,255,255,.85); color: #0A3042; box-shadow: inset 0 1px 0 #fff, 0 6px 14px -8px var(--gshadow); }
+    html body .btn-secondary:hover:not(:disabled) { background: linear-gradient(180deg, #fff, rgba(255,255,255,.55)); }
+    html.dark body .btn-secondary { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); border-color: rgba(190,240,250,.3); color: #E2F4F6; box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+    html.dark body .btn-secondary:hover:not(:disabled) { background: rgba(255,255,255,.2); }
+    html body .btn-ghost:hover, html body .icon-btn:hover { background: rgba(255,255,255,.55); }
+    html.dark body .btn-ghost:hover, html.dark body .icon-btn:hover { background: rgba(255,255,255,.14); }
+    html body .icon-btn { border-radius: 50%; }
+    html body .lang-switch { background: rgba(255,255,255,.38); border-color: rgba(255,255,255,.75); }
+    html body .lang-btn[aria-pressed="true"] { background: linear-gradient(180deg, #fff, rgba(255,255,255,.7)); color: #0A3042; box-shadow: 0 2px 6px -2px var(--gshadow); }
+    html.dark body .lang-switch { background: rgba(255,255,255,.08); border-color: rgba(190,240,250,.25); }
+    html.dark body .lang-btn[aria-pressed="true"] { background: rgba(255,255,255,.22); color: #fff; }
+    :focus-visible { outline: 2px solid #0EA5E9; outline-offset: 2px; }
+
+    /* Chips, inputs, progress */
+    html body .chip { border-radius: 999px; backdrop-filter: blur(6px); }
+    html body .chip-slate { background: rgba(255,255,255,.55); color: #1F4A5C; border-color: rgba(255,255,255,.85); }
+    html body .chip-mint { background: rgba(190,247,218,.7); color: #07663F; border-color: rgba(255,255,255,.8); }
+    html body .chip-warn { background: rgba(255,236,176,.75); color: #8A4A05; border-color: rgba(255,255,255,.8); }
+    html body .chip-danger { background: rgba(255,214,214,.75); color: #A31B1B; border-color: rgba(255,255,255,.8); }
+    html body .chip-navy { background: rgba(7,59,76,.85); color: #E6F7FA; border-color: rgba(255,255,255,.3); }
+    html.dark body .chip-slate { background: rgba(255,255,255,.1); color: #CDE9EE; border-color: rgba(190,240,250,.22); }
+    html.dark body .chip-mint { background: rgba(16,120,80,.35); color: #8DF3C2; border-color: rgba(120,240,180,.3); }
+    html.dark body .chip-warn { background: rgba(160,110,10,.35); color: #FCD34D; border-color: rgba(252,211,77,.3); }
+    html.dark body .chip-danger { background: rgba(160,30,30,.35); color: #FCA5A5; border-color: rgba(252,165,165,.3); }
+    html.dark body .chip-navy { background: rgba(226,244,246,.9); color: #073B4C; }
+    html body .bar, html body .stepper-seg { background: rgba(255,255,255,.55); box-shadow: inset 0 1px 2px rgba(7,90,120,.18); }
+    html body .bar > span, html body .stepper-seg > span { background: linear-gradient(90deg, #38BDF8, #22C58B); }
+    html body .bar.warn > span { background: linear-gradient(90deg, #FBBF24, #F59E0B); }
+    html.dark body .bar, html.dark body .stepper-seg { background: rgba(255,255,255,.1); }
+    html body #fields input { background: rgba(255,255,255,.6); border-color: rgba(255,255,255,.9); border-radius: 12px; box-shadow: inset 0 2px 4px rgba(7,90,120,.12); }
+    html.dark body #fields input { background: rgba(0,0,0,.28); border-color: rgba(190,240,250,.25); color: #E2F4F6; }
+    html body .dropzone { border: 1.5px dashed rgba(8,121,79,.45); border-radius: 16px; background: rgba(255,255,255,.22); }
+    html body .dropzone.is-over { background: rgba(190,247,218,.6); border-color: #08794F; }
+    html body .profile-card[aria-checked="true"] { border-color: #fff; box-shadow: inset 0 1px 0 #fff, 0 0 0 3px rgba(34,197,139,.5), 0 16px 34px -14px rgba(14,154,102,.6); }
+    html body .overlay { background: rgba(4,50,72,.38); backdrop-filter: blur(6px); }
+    html body .bbox { border-color: #F59E0B; }
+    html body #tip, html body #toast { background: rgba(7,59,76,.92); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.25); }
+    html body [data-paper] { border-radius: 4px; }
+    html body #sidebar .rounded-xl { border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.1); }
+    html body .sm\:grid-cols-3.gap-px { background: rgba(255,255,255,.7); border-radius: 18px; }
+    html.dark body .sm\:grid-cols-3.gap-px { background: rgba(190,240,250,.2); }
+    html body h1 { text-shadow: 0 1px 0 rgba(255,255,255,.55); letter-spacing: -.02em; }
+    html.dark body h1 { text-shadow: none; }
+
+    /* =====================================================
+       READABILITY + PERFORMANCE PASS
+       Panels are near-opaque so figures never compete with the
+       background; blur is kept only on a few large chrome pieces.
+       ===================================================== */
+    :root { --g1: rgba(255,255,255,.95); --g2: rgba(244,252,251,.90); --gin: rgba(240,250,248,.85); --gmodal: #F8FEFD; --gedge: rgba(255,255,255,.95); --gshadow: rgba(7,90,120,.22); }
+    html.dark { --g1: rgba(13,48,62,.94); --g2: rgba(9,36,48,.90); --gin: rgba(255,255,255,.08); --gmodal: #0A2634; --gedge: rgba(150,225,235,.22); --gshadow: rgba(0,0,0,.45); }
+    html body .surface, html body .modal, html body .drawer { backdrop-filter: none; -webkit-backdrop-filter: none; }
+    html body .glass-head { background: rgba(244,252,251,.93); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    html.dark body .glass-head { background: rgba(8,34,46,.93); }
+    html body #sidebar { background: linear-gradient(180deg, rgba(5,70,98,.93), rgba(6,88,76,.92)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    html body #sampleBar { background: #FFF3CC; backdrop-filter: none; }
+    html.dark body #sampleBar { background: #3A2D08; }
+    html body .overlay { backdrop-filter: none; background: rgba(4,50,72,.5); }
+    html body .chip { backdrop-filter: none; }
+    html body .chip-slate { background: #E8F5F6; color: #17414F; border-color: #CFE6EA; }
+    html body .chip-mint { background: #D4F5E4; color: #05603B; border-color: #A6E6C4; }
+    html body .chip-warn { background: #FFF0BF; color: #7A4204; border-color: #F3D77E; }
+    html body .chip-danger { background: #FFE0E0; color: #9B1818; border-color: #F5B5B5; }
+    html.dark body .chip-slate { background: rgba(255,255,255,.12); color: #D5EEF2; border-color: rgba(190,240,250,.25); }
+    html.dark body .chip-mint { background: rgba(16,120,80,.45); color: #A0F5CE; }
+    html.dark body .chip-warn { background: rgba(160,110,10,.45); color: #FDE08A; }
+    html.dark body .chip-danger { background: rgba(160,30,30,.45); color: #FFC0C0; }
+    html body .bg-white:not([data-paper]), html body .bg-slate-50, html body .bg-slate-100 { background-color: var(--gin); }
+    html body #fields input { background: #fff; }
+    html.dark body #fields input { background: rgba(0,0,0,.35); }
+    html body .lang-switch { background: rgba(255,255,255,.8); }
+    html body .bar, html body .stepper-seg { background: #DCEFF2; }
+    html body .dropzone { background: rgba(255,255,255,.55); }
+    html body .sm\:grid-cols-3.gap-px { background: #D5EAEE; }
+    html.dark body .sm\:grid-cols-3.gap-px { background: rgba(190,240,250,.2); }
+    html body h1 { text-shadow: none; }
+    html body .surface-hover:hover { transform: none; box-shadow: inset 0 1px 0 #fff, 0 12px 28px -14px var(--gshadow); }
+    .blades { will-change: transform; }
+
+    /* Smoother buttons: softer gradients, no filter jumps, eased lift */
+    html body .btn, html body .icon-btn, html body .lang-btn { transition: background .25s ease, box-shadow .25s ease, transform .2s cubic-bezier(.2,.7,.2,1), color .2s ease, border-color .2s ease; }
+    html body .btn-primary { background: linear-gradient(180deg, #2FC48A, #12A06F); border: 1px solid rgba(255,255,255,.55); text-shadow: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 4px 12px -4px rgba(14,154,102,.55); }
+    html body .btn-primary:hover:not(:disabled) { filter: none; background: linear-gradient(180deg, #3AD196, #17AC78); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 8px 18px -6px rgba(14,154,102,.6); transform: translateY(-1px); }
+    html body .btn-primary:active:not(:disabled) { transform: translateY(0) scale(.985); box-shadow: inset 0 1px 2px rgba(0,60,40,.25), 0 2px 6px -3px rgba(14,154,102,.5); }
+    html body .btn-primary:disabled { background: #DCEBEE; color: #5A7C8A; border-color: #CCE0E5; }
+    html body .btn-secondary { background: linear-gradient(180deg, #FFFFFF, #F0F9F9); border: 1px solid #CFE6EA; box-shadow: 0 1px 2px rgba(7,90,120,.08); }
+    html body .btn-secondary:hover:not(:disabled) { background: linear-gradient(180deg, #FFFFFF, #E6F5F6); border-color: #A9D4DC; box-shadow: 0 6px 14px -8px var(--gshadow); transform: translateY(-1px); }
+    html body .btn-secondary:active:not(:disabled) { transform: translateY(0) scale(.985); box-shadow: inset 0 1px 2px rgba(7,90,120,.15); }
+    html.dark body .btn-secondary { background: rgba(255,255,255,.1); border-color: rgba(190,240,250,.28); }
+    html.dark body .btn-secondary:hover:not(:disabled) { background: rgba(255,255,255,.18); }
+    html.dark body .btn-primary:disabled { background: rgba(255,255,255,.1); color: #86A9B4; border-color: rgba(190,240,250,.2); }
+    html body .btn-ghost:hover, html body .icon-btn:hover { background: rgba(7,90,120,.08); }
+    html.dark body .btn-ghost:hover, html.dark body .icon-btn:hover { background: rgba(255,255,255,.14); }
+
+    /* =====================================================
+       SCENE PASS: calm mist-and-ridgeline light theme,
+       deep night sky with constellations in dark theme.
+       ===================================================== */
+    html { background: #E3EFF0; }
+    #scene { background: radial-gradient(ellipse 55% 40% at 88% 0%, rgba(255,251,238,.95), transparent 62%), radial-gradient(ellipse 55% 45% at 0% 100%, rgba(140,198,182,.32), transparent 66%), linear-gradient(180deg, #EAF3F5 0%, #DDECEE 55%, #D4E7E1 100%); }
+    .orb { display: none; }
+    #hills { height: 34vh; min-height: 220px; }
+    #hg1 stop:first-child { stop-color: #D6E9E4; } #hg1 stop:last-child { stop-color: #BBD9D1; }
+    #hg2 stop:first-child { stop-color: #B9D8D0; } #hg2 stop:last-child { stop-color: #8FBEB2; }
+    #turbines { opacity: .55; }
+    html body #sidebar { background: linear-gradient(180deg, #0C3A49, #0B4A45); }
+
+    #stars { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+    html.dark #stars { display: block; }
+    html.dark #scene { background: radial-gradient(ellipse 60% 40% at 78% 0%, rgba(70,100,180,.26), transparent 66%), radial-gradient(ellipse 70% 30% at 20% 112%, rgba(20,170,120,.16), transparent 70%), linear-gradient(180deg, #01040B 0%, #050D1D 58%, #081727 100%); }
+    html.dark #hills, html.dark .orb { display: none; }
+    html.dark { background: #02060F; --g1: rgba(10,22,40,.86); --g2: rgba(6,15,29,.80); --gin: rgba(255,255,255,.07); --gmodal: #08121F; --gedge: rgba(150,200,255,.18); }
+    html.dark body #sidebar { background: linear-gradient(180deg, rgba(3,9,20,.92), rgba(5,20,30,.90)); border-right-color: rgba(150,200,255,.16); }
+    html.dark body .glass-head { background: rgba(4,11,22,.9); }
+    html.dark body #sampleBar { background: #2B2208; }
+
+    /* =====================================================
+       LIGHT SCENE: open sky, wind turbines and a straw/kash meadow
+       (canvas #field, interactive). The green hills are gone.
+       ===================================================== */
+    html { background: #E3EFF5; }
+    #scene { background: radial-gradient(ellipse 50% 38% at 86% 2%, rgba(255,248,226,.95), transparent 62%), linear-gradient(180deg, #CBE3F2 0%, #E2EEF5 46%, #F1F2EA 76%, #ECE4CC 100%); }
+    #field { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    @media print {
+      #scene { display: none !important; }
+      .overlay { position: static !important; display: block !important; background: none !important; backdrop-filter: none !important; }
+      .modal { position: static !important; overflow: visible !important; max-height: none !important; background: #fff !important; backdrop-filter: none !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="scene" aria-hidden="true"><canvas id="stars"></canvas><canvas id="field"></canvas></div>
+
+  <!-- Mandatory persistent sample-data bar -->
+  <div id="sampleBar" class="sticky top-0 z-50 bg-amber-50 border-b border-amber-200/80">
+    <div class="px-4 min-h-8 py-1 flex items-center justify-center gap-2 text-[12px] text-amber-900 text-center flex-wrap">
+      <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-warn shrink-0"></i>
+      <span><strong class="font-semibold" data-i18n="sampleStrong"></strong> <span data-i18n="sampleRest"></span></span>
+    </div>
+  </div>
+
+  <div class="min-h-screen">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-navy text-slate-300 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out" style="top:var(--bar-h)">
+      <div class="h-16 px-5 flex items-center gap-3 border-b border-white/5">
+        <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="34" height="34" rx="9" fill="#059669"/>
+          <path d="M20.5 7.5 12 20h6l-2.5 8.5L25 16h-6l1.5-8.5Z" fill="#ECFDF5"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="text-[15px] font-semibold tracking-tight text-white">WattBack</div>
+          <div class="text-[11px] text-slate-400" data-i18n="tagline"></div>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-5 space-y-1" aria-label="Workflow">
+        <p class="eyebrow px-3 mb-2 !text-slate-500" data-i18n="workflow"></p>
+        <button class="nav-item w-full text-left" data-step="upload"><i data-lucide="upload-cloud" class="w-4 h-4"></i><span data-i18n="navUpload"></span><span class="step-n">01</span></button>
+        <button class="nav-item w-full text-left" data-step="review"><i data-lucide="scan-eye" class="w-4 h-4"></i><span data-i18n="navReview"></span><span class="step-n">02</span></button>
+        <button class="nav-item w-full text-left" data-step="report"><i data-lucide="file-search" class="w-4 h-4"></i><span data-i18n="navReport"></span><span class="step-n">03</span></button>
+        <button class="nav-item w-full text-left" data-step="sdg"><i data-lucide="trending-up" class="w-4 h-4"></i><span data-i18n="navSdg"></span><span class="step-n">04</span></button>
+      </nav>
+
+      <div class="px-3 pb-4">
+        <div class="rounded-xl bg-white/[0.04] border border-white/10 p-4">
+          <div class="flex items-center gap-2 text-[12.5px] font-medium text-slate-200"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i><span data-i18n="screeningTitle"></span></div>
+          <p class="text-[11.5px] leading-relaxed text-slate-400 mt-2" data-i18n="screeningBody"></p>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-4 px-1" data-i18n="competitionLine"></p>
+      </div>
+    </aside>
+    <div id="scrim" class="fixed inset-0 z-30 bg-slate-900/40 hidden lg:hidden" style="top:var(--bar-h)"></div>
+
+    <!-- ============ MAIN ============ -->
+    <div class="lg:pl-64 min-w-0">
+
+      <header class="glass-head border-b border-line sticky z-30" style="top:var(--bar-h)">
+        <div class="h-14 px-4 md:px-8 flex items-center gap-3">
+          <button id="menuBtn" class="icon-btn lg:hidden" data-i18n-aria="openNav" aria-label="Open navigation"><i data-lucide="menu" class="w-5 h-5"></i></button>
+          <div class="flex items-center gap-2 text-sm min-w-0">
+            <span class="text-muted hidden sm:inline">WattBack</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 hidden sm:inline"></i>
+            <span id="crumb" class="font-medium text-ink truncate"></span>
+          </div>
+          <div class="ml-auto flex items-center gap-2">
+            <span id="profileChip" class="chip chip-slate hidden md:inline-flex"></span>
+            <span class="chip chip-navy hidden lg:inline-flex mono" data-i18n="keysChip"></span>
+            <!-- Theme toggle (light is the default; dark is opt-in) -->
+            <button id="themeBtn" class="icon-btn" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode">
+              <i data-lucide="moon" class="theme-icon-moon w-4 h-4"></i>
+              <i data-lucide="sun" class="theme-icon-sun w-4 h-4 hidden"></i>
+            </button>
+            <!-- Language switcher -->
+            <div class="lang-switch" role="group" data-i18n-aria="langGroup" aria-label="Language">
+              <button class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+              <button class="lang-btn" data-lang="bn" aria-pressed="false" lang="bn">বাংলা</button>
+            </div>
+          </div>
+        </div>
+        <div class="px-4 md:px-8 pb-3">
+          <div class="flex items-center gap-2">
+            <div class="stepper-seg flex-1"><span id="stepFill"></span></div>
+            <span id="stepLabel" class="mono text-[11px] text-muted whitespace-nowrap"></span>
+          </div>
+          <div class="hidden md:grid grid-cols-4 gap-2 mt-2 text-[12px]">
+            <span class="step-label text-muted" data-step="upload" data-i18n="stepLbl1"></span>
+            <span class="step-label text-muted" data-step="review" data-i18n="stepLbl2"></span>
+            <span class="step-label text-muted" data-step="report" data-i18n="stepLbl3"></span>
+            <span class="step-label text-muted" data-step="sdg" data-i18n="stepLbl4"></span>
+          </div>
+        </div>
+      </header>
+
+      <main class="px-4 md:px-8 py-8 max-w-[1240px] mx-auto">
+
+        <!-- ================= SCREEN 1: UPLOAD ================= -->
+        <section id="upload" class="screen active">
+          <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-7">
+            <div class="max-w-2xl">
+              <p class="eyebrow text-brand" data-i18n="eyebrow1"></p>
+              <h1 class="text-2xl font-semibold tracking-tight text-ink mt-2" data-i18n="h1Upload"></h1>
+              <p class="text-[15px] text-muted mt-1.5 leading-relaxed" data-i18n="subUpload"></p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="simUpload" class="btn btn-secondary"><i data-lucide="play" class="w-4 h-4"></i><span data-i18n="btnSimUpload"></span></button>
+              <button id="demoToggle" class="btn btn-ghost"><i data-lucide="database" class="w-4 h-4"></i><span id="demoLabel"></span></button>
+            </div>
+          </div>
+
+          <div class="mb-7">
+            <p class="eyebrow mb-3" data-i18n="factoryProfile"></p>
+            <div id="profiles" class="grid md:grid-cols-2 gap-3">
+              <button role="radio" aria-checked="true" data-scenario="mill" class="profile-card surface text-left p-4 flex gap-4 items-start">
+                <span class="w-9 h-9 rounded-lg bg-mint text-brand grid place-items-center shrink-0"><i data-lucide="factory" class="w-4 h-4"></i></span>
+                <span class="min-w-0">
+                  <span class="flex items-center gap-2 flex-wrap text-sm font-semibold text-ink"><span data-i18n="profMillTitle"></span><span class="chip chip-slate" data-i18n="badgeDefault"></span></span>
+                  <span class="block text-[13px] text-muted mt-1" data-i18n="profMillDesc"></span>
+                </span>
+              </button>
+              <button role="radio" aria-checked="false" data-scenario="lt" class="profile-card surface text-left p-4 flex gap-4 items-start">
+                <span class="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 grid place-items-center shrink-0"><i data-lucide="wrench" class="w-4 h-4"></i></span>
+                <span class="min-w-0">
+                  <span class="flex items-center gap-2 flex-wrap text-sm font-semibold text-ink"><span data-i18n="profLtTitle"></span><span class="chip chip-slate" data-i18n="badgeSample"></span></span>
+                  <span class="block text-[13px] text-muted mt-1" data-i18n="profLtDesc"></span>
+                </span>
+              </button>
+            </div>
+            <p id="profileNote" class="text-[12.5px] text-muted mt-3"></p>
+          </div>
+
+          <div id="zones" class="grid md:grid-cols-3 gap-4"></div>
+
+          <div class="mt-6 grid sm:grid-cols-3 gap-px bg-line rounded-xl overflow-hidden border border-line">
+            <div class="bg-white p-4 flex items-start gap-3"><i data-lucide="key-round" class="w-4 h-4 text-brand mt-0.5 shrink-0"></i><div><p class="text-[13px] font-medium text-ink" data-i18n="trust1T"></p><p class="text-[12px] text-muted mt-0.5" data-i18n="trust1B"></p></div></div>
+            <div class="bg-white p-4 flex items-start gap-3"><i data-lucide="eye-off" class="w-4 h-4 text-brand mt-0.5 shrink-0"></i><div><p class="text-[13px] font-medium text-ink" data-i18n="trust2T"></p><p class="text-[12px] text-muted mt-0.5" data-i18n="trust2B"></p></div></div>
+            <div class="bg-white p-4 flex items-start gap-3"><i data-lucide="book-open-check" class="w-4 h-4 text-brand mt-0.5 shrink-0"></i><div><p class="text-[13px] font-medium text-ink" data-i18n="trust3T"></p><p class="text-[12px] text-muted mt-0.5" data-i18n="trust3B"></p></div></div>
+          </div>
+
+          <div class="mt-8 flex justify-end">
+            <button class="btn btn-primary h-10 px-5" data-go="review"><span data-i18n="btnToReview"></span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+          </div>
+        </section>
+
+        <!-- ================= SCREEN 2: HUMAN REVIEW ================= -->
+        <section id="review" class="screen">
+          <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-7">
+            <div class="max-w-2xl">
+              <p class="eyebrow text-brand" data-i18n="eyebrow2"></p>
+              <h1 class="text-2xl font-semibold tracking-tight text-ink mt-2" data-i18n="h1Review"></h1>
+              <p class="text-[15px] text-muted mt-1.5 leading-relaxed" data-i18n="subReview"></p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="telemetry" class="chip chip-slate mono h-8 px-3"></span>
+              <button id="approveAll" class="btn btn-secondary"><i data-lucide="check-check" class="w-4 h-4"></i><span data-i18n="btnApproveAll"></span></button>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 surface overflow-hidden">
+              <div class="h-12 px-3 border-b border-line flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <i data-lucide="file-text" class="w-4 h-4 text-muted shrink-0"></i>
+                  <span class="mono text-[12.5px] text-ink truncate">Oct_2026_33kV_Bill_Redacted.pdf</span>
+                  <span class="chip chip-slate" data-i18n="badgeSample"></span>
+                </div>
+                <div class="flex items-center gap-0.5">
+                  <button id="zoomOut" class="icon-btn" data-i18n-aria="zoomOut" aria-label="Zoom out"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                  <span id="zoomLabel" class="mono text-[12px] text-muted w-12 text-center">100%</span>
+                  <button id="zoomIn" class="icon-btn" data-i18n-aria="zoomIn" aria-label="Zoom in"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                  <span class="w-px h-5 bg-line mx-1"></span>
+                  <button id="resetHL" class="icon-btn" data-i18n-aria="clearHL" aria-label="Clear highlights"><i data-lucide="eraser" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+              <div class="grid-bg bg-canvas h-[540px] overflow-auto p-6">
+                <div id="billSizer" class="mx-auto relative" style="width:480px;height:640px"><div id="billPage" data-paper class="absolute left-0 top-0 bg-white border border-line shadow-sm origin-top-left transition-transform duration-200" style="width:480px;height:640px;">
+                  <div class="px-7 pt-6 text-[10px] text-slate-700">
+                    <div class="flex justify-between items-start border-b border-slate-300 pb-2 gap-3">
+                      <div>
+                        <p class="font-bold text-[12px] text-slate-900" data-i18n="billTitle"></p>
+                        <p class="text-slate-500" data-i18n="billSub"></p>
+                      </div>
+                      <div class="text-right">
+                        <p class="font-semibold" data-i18n="billMonth"></p>
+                        <p data-i18n="billTariff"></p>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-3">
+                      <div><p class="text-slate-500" data-i18n="bName"></p><div class="redacted mt-0.5 h-4 w-40"></div></div>
+                      <div><p class="text-slate-500" data-i18n="bAcct"></p><div class="redacted mt-0.5 h-4 w-28"></div></div>
+                      <div><p class="text-slate-500" data-i18n="bMeter"></p><div class="redacted mt-0.5 h-4 w-32"></div></div>
+                      <div><p class="text-slate-500" data-i18n="bAddr"></p><div class="redacted mt-0.5 h-4 w-44"></div></div>
+                    </div>
+                    <table class="w-full mt-4 border-collapse">
+                      <thead>
+                        <tr class="bg-slate-100 text-left">
+                          <th class="p-1.5 font-semibold" data-i18n="thLine"></th>
+                          <th class="p-1.5 font-semibold" data-i18n="thDesc"></th>
+                          <th class="p-1.5 font-semibold text-right" data-i18n="thValue"></th>
+                        </tr>
+                      </thead>
+                      <tbody class="mono">
+                        <tr data-row="load" class="border-b border-slate-200"><td class="p-1.5">1</td><td class="p-1.5 font-sans" data-i18n="rLoad"></td><td class="p-1.5 text-right">150</td></tr>
+                        <tr data-row="pf" class="border-b border-slate-200"><td class="p-1.5">6</td><td class="p-1.5 font-sans" data-i18n="rPF"></td><td class="p-1.5 text-right">0.90</td></tr>
+                        <tr data-row="peak" class="border-b border-slate-200"><td class="p-1.5">9</td><td class="p-1.5 font-sans" data-i18n="rPeak"></td><td class="p-1.5 text-right">10,000</td></tr>
+                        <tr data-row="off" class="border-b border-slate-200"><td class="p-1.5">10</td><td class="p-1.5 font-sans" data-i18n="rOff"></td><td class="p-1.5 text-right">73,300</td></tr>
+                        <tr class="border-b border-slate-200"><td class="p-1.5">13</td><td class="p-1.5 font-sans" data-i18n="rEnergy"></td><td class="p-1.5 text-right">৳10,00,000</td></tr>
+                        <tr class="border-b border-slate-200"><td class="p-1.5">14</td><td class="p-1.5 font-sans" data-i18n="rSurch"></td><td class="p-1.5 text-right">৳37,500</td></tr>
+                        <tr class="border-b border-slate-200"><td class="p-1.5">15</td><td class="p-1.5 font-sans">VAT (5%)</td><td class="p-1.5 text-right" data-i18n="valSample"></td></tr>
+                      </tbody>
+                    </table>
+                    <p class="mt-4 text-[9px] text-slate-400" data-i18n="billNote"></p>
+                  </div>
+                  <div class="bbox" data-target="load"></div>
+                  <div class="bbox" data-target="pf"></div>
+                  <div class="bbox" data-target="peak"></div>
+                  <div class="bbox" data-target="off"></div>
+                </div></div>
+              </div>
+              <div class="h-10 px-4 border-t border-line flex items-center text-[12px] text-muted" data-i18n="viewerHint"></div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <p class="eyebrow" data-i18n="extracted"></p>
+                <span id="confirmCount" class="mono text-[12px] text-muted"></span>
+              </div>
+              <div class="bar"><span id="progressBar"></span></div>
+              <div id="fields" class="flex flex-col gap-3"></div>
+              <div class="surface p-4 mt-1">
+                <button id="runChecks" disabled class="btn btn-primary w-full h-10"></button>
+                <p class="text-[12px] text-muted mt-2 text-center" data-i18n="unlockNote"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SCREEN 3: EVIDENCE REPORT ================= -->
+        <section id="report" class="screen">
+          <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-7">
+            <div class="max-w-2xl">
+              <p class="eyebrow text-brand" data-i18n="eyebrow3"></p>
+              <h1 class="text-2xl font-semibold tracking-tight text-ink mt-2" data-i18n="h1Report"></h1>
+              <p class="text-[15px] text-muted mt-1.5 leading-relaxed" data-i18n="subReport"></p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="openBrief" class="btn btn-secondary"><i data-lucide="file-output" class="w-4 h-4"></i><span data-i18n="btnBrief"></span></button>
+              <button class="btn btn-primary" data-go="sdg"><span data-i18n="btnSdgTrack"></span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+
+          <!-- Reconciliation -->
+          <div class="surface p-5 md:p-6 mb-5">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-5">
+              <div>
+                <p class="text-[15px] font-semibold text-ink" data-i18n="reconTitle"></p>
+                <p class="text-[12.5px] text-muted mt-0.5" data-i18n="reconSub"></p>
+              </div>
+              <span class="chip chip-slate" data-i18n="sampleData"></span>
+            </div>
+            <div class="grid md:grid-cols-[1fr_auto_1fr_auto_1fr] gap-3 items-stretch">
+              <div class="rounded-lg border border-line p-4 surface-hover">
+                <div class="flex items-center gap-2 text-[12px] font-medium text-muted"><i data-lucide="zap" class="w-3.5 h-3.5"></i><span data-i18n="nodeA"></span></div>
+                <p class="mono text-[22px] font-semibold text-ink mt-2 tracking-tight">83,300 <span class="text-[13px] text-muted font-normal">kWh</span></p>
+                <p class="text-[12.5px] text-muted mt-1" data-i18n="nodeAB"></p>
+              </div>
+              <div class="hidden md:flex items-center"><span class="w-10 h-px bg-slate-300"></span></div>
+              <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-4 surface-hover">
+                <div class="flex items-center gap-2 text-[12px] font-medium text-amber-800"><i data-lucide="fuel" class="w-3.5 h-3.5"></i><span data-i18n="nodeB"></span></div>
+                <p class="mono text-[22px] font-semibold text-ink mt-2 tracking-tight">3.36 <span class="text-[13px] text-muted font-normal">kWh/L</span></p>
+                <p class="text-[12.5px] text-muted mt-1" data-i18n="nodeBB"></p>
+                <p class="text-[12px] font-medium text-amber-800 mt-1.5" data-i18n="nodeBF"></p>
+              </div>
+              <div class="hidden md:flex items-center"><span class="w-10 h-px bg-slate-300"></span></div>
+              <div class="rounded-lg border border-line p-4 surface-hover">
+                <div class="flex items-center gap-2 text-[12px] font-medium text-muted"><i data-lucide="factory" class="w-3.5 h-3.5"></i><span data-i18n="nodeC"></span></div>
+                <p class="mono text-[22px] font-semibold text-ink mt-2 tracking-tight">0.95 <span class="text-[13px] text-muted font-normal" data-i18n="perUnit"></span></p>
+                <p class="text-[12.5px] text-muted mt-1" data-i18n="nodeCB"></p>
+              </div>
+            </div>
+            <p class="text-[12px] text-muted mt-4 mono" data-i18n="reconMath"></p>
+          </div>
+
+          <!-- KPIs -->
+          <div class="grid md:grid-cols-3 gap-4 mb-7">
+            <div class="surface p-5 surface-hover">
+              <p class="eyebrow" data-i18n="kpiAvoid"></p>
+              <p class="mono text-[28px] font-semibold text-ink mt-2 tracking-tight">৳82,100 <span class="text-[13px] text-muted font-normal" data-i18n="perMonth"></span></p>
+              <p class="text-[12.5px] text-muted mt-1" data-i18n="kpiAvoidSub"></p>
+            </div>
+            <div class="surface p-5 surface-hover">
+              <p class="eyebrow" data-i18n="kpiOpen"></p>
+              <p class="text-[28px] font-semibold text-ink mt-2 tracking-tight">3 <span class="text-[13px] text-muted font-normal" data-i18n="toReview"></span></p>
+              <div class="flex gap-1.5 mt-2"><span class="chip chip-danger" data-i18n="chipHigh1"></span><span class="chip chip-warn" data-i18n="chipMed2"></span></div>
+            </div>
+            <div class="surface p-5 surface-hover">
+              <p class="eyebrow" data-i18n="kpiVerify"></p>
+              <p class="text-[16px] font-semibold text-ink mt-2" data-i18n="kpiVerifyV"></p>
+              <p class="text-[12.5px] text-muted mt-1" data-i18n="kpiVerifyS"></p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 flex flex-col gap-4">
+
+              <!-- Finding 1 -->
+              <article class="surface surface-hover overflow-hidden">
+                <div class="p-5 md:p-6">
+                  <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="chip chip-danger"><span class="dot bg-red-500"></span><span data-i18n="sevHigh"></span></span>
+                    <span class="chip chip-warn" data-i18n="verifyChip"></span>
+                  </div>
+                  <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+                    <div>
+                      <h2 class="text-[17px] font-semibold text-ink" data-i18n="f1T"></h2>
+                      <p class="text-[13.5px] text-muted mt-1" data-i18n="f1D"></p>
+                    </div>
+                    <div class="md:text-right shrink-0">
+                      <p class="eyebrow" data-i18n="avoidable"></p>
+                      <p class="mono text-[22px] font-semibold text-ink mt-1">৳37,500<span class="text-[13px] text-muted font-normal"> <span data-i18n="perMonth"></span></span></p>
+                      <p class="text-[11.5px] text-muted" data-i18n="f1Sub"></p>
+                    </div>
+                  </div>
+                  <div class="grid sm:grid-cols-2 gap-4 mt-5 text-[13px]">
+                    <div>
+                      <p class="eyebrow mb-1.5" data-i18n="evidence"></p>
+                      <div class="flex flex-wrap gap-1.5">
+                        <span class="chip chip-slate" data-i18n="ev1"></span>
+                        <span class="chip chip-slate" data-i18n="ev2"></span>
+                      </div>
+                    </div>
+                    <div>
+                      <p class="eyebrow mb-1.5" data-i18n="berc"></p>
+                      <span class="chip chip-warn" data-i18n="bercTag"></span>
+                    </div>
+                  </div>
+                  <div class="mt-5 rounded-lg bg-mint/70 border border-emerald-100 p-4 text-[13px] text-slate-700">
+                    <p class="font-medium text-ink flex items-center gap-2"><i data-lucide="search-check" class="w-4 h-4 text-brand"></i><span data-i18n="recTitle"></span></p>
+                    <p class="mt-1.5 leading-relaxed" data-i18n="f1Rec"></p>
+                  </div>
+                </div>
+                <details class="border-t border-line">
+                  <summary class="cursor-pointer px-5 md:px-6 h-12 flex items-center justify-between text-[13px] font-medium text-slate-700 hover:bg-slate-50">
+                    <span data-i18n="calcTitle"></span><i data-lucide="chevron-down" class="chev w-4 h-4 text-muted"></i>
+                  </summary>
+                  <div class="px-5 md:px-6 pb-5 pt-1">
+                    <div class="mono text-[12.5px] text-slate-700 bg-slate-50 border border-line rounded-lg p-4 space-y-1.5">
+                      <p data-i18n="c1"></p><p data-i18n="c2"></p><p data-i18n="c3"></p><p data-i18n="c4"></p><p data-i18n="c5"></p>
+                    </div>
+                    <p class="text-[11.5px] text-muted mt-2" data-i18n="calcNote"></p>
+                  </div>
+                </details>
+              </article>
+
+              <!-- Finding 2 -->
+              <article class="surface surface-hover overflow-hidden">
+                <div class="p-5 md:p-6">
+                  <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="chip chip-warn"><span class="dot bg-amber-500"></span><span data-i18n="sevMed"></span></span>
+                    <span class="chip chip-warn" data-i18n="verifyChip"></span>
+                  </div>
+                  <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+                    <div>
+                      <h2 class="text-[17px] font-semibold text-ink" data-i18n="f2T"></h2>
+                      <p class="text-[13.5px] text-muted mt-1" data-i18n="f2D"></p>
+                    </div>
+                    <div class="md:text-right shrink-0">
+                      <p class="eyebrow" data-i18n="avoidable"></p>
+                      <p class="mono text-[22px] font-semibold text-ink mt-1">~৳44,600<span class="text-[13px] text-muted font-normal"> <span data-i18n="perMonth"></span></span></p>
+                      <p class="text-[11.5px] text-muted" data-i18n="f2Sub"></p>
+                    </div>
+                  </div>
+                  <div class="mt-5 rounded-lg bg-mint/70 border border-emerald-100 p-4 text-[13px] text-slate-700">
+                    <p class="font-medium text-ink flex items-center gap-2"><i data-lucide="search-check" class="w-4 h-4 text-brand"></i><span data-i18n="recTitle"></span></p>
+                    <p class="mt-1.5 leading-relaxed" data-i18n="f2Rec"></p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Finding 3 -->
+              <article class="surface surface-hover overflow-hidden">
+                <div class="p-5 md:p-6">
+                  <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="chip chip-warn"><span class="dot bg-amber-500"></span><span data-i18n="sevMed"></span></span>
+                    <span class="chip chip-slate" data-i18n="patternFlag"></span>
+                  </div>
+                  <h2 class="text-[17px] font-semibold text-ink" data-i18n="f3T"></h2>
+                  <p class="text-[13.5px] text-muted mt-1" data-i18n="f3D"></p>
+                  <div class="mt-5 rounded-lg bg-mint/70 border border-emerald-100 p-4 text-[13px] text-slate-700">
+                    <p class="font-medium text-ink flex items-center gap-2"><i data-lucide="search-check" class="w-4 h-4 text-brand"></i><span data-i18n="recTitle"></span></p>
+                    <p class="mt-1.5 leading-relaxed" data-i18n="f3Rec"></p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <aside class="lg:col-span-4 flex flex-col gap-4">
+              <div class="surface p-5">
+                <p class="eyebrow mb-3" data-i18n="docFacts"></p>
+                <p class="text-[12px] text-muted mb-3 leading-relaxed" data-i18n="docFactsSub"></p>
+                <dl class="divide-y divide-line text-[13px]">
+                  <div class="py-2.5 flex justify-between gap-3"><dt class="text-muted" data-i18n="df1"></dt><dd class="mono text-ink">0.90</dd></div>
+                  <div class="py-2.5 flex justify-between gap-3"><dt class="text-muted" data-i18n="df2"></dt><dd class="mono text-ink">10,000 kWh</dd></div>
+                  <div class="py-2.5 flex justify-between gap-3"><dt class="text-muted" data-i18n="df3"></dt><dd class="mono text-ink">73,300 kWh</dd></div>
+                  <div class="py-2.5 flex justify-between gap-3"><dt class="text-muted" data-i18n="df4"></dt><dd class="mono text-ink">৳10,00,000</dd></div>
+                  <div class="py-2.5 flex justify-between gap-3"><dt class="text-muted" data-i18n="df5"></dt><dd class="mono text-ink">৳37,500</dd></div>
+                </dl>
+              </div>
+              <div class="surface p-5">
+                <p class="eyebrow mb-3" data-i18n="readTitle"></p>
+                <div class="space-y-3 text-[13px]">
+                  <div class="flex gap-3"><span class="chip chip-slate shrink-0 h-6" data-i18n="kFact"></span><p class="text-muted leading-relaxed" data-i18n="kFactT"></p></div>
+                  <div class="flex gap-3"><span class="chip chip-warn shrink-0 h-6" data-i18n="kFinding"></span><p class="text-muted leading-relaxed" data-i18n="kFindingT"></p></div>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <p class="text-[12px] text-muted mt-8" data-i18n="footerDisclaimer"></p>
+        </section>
+
+        <!-- ================= SCREEN 4: SDG 7.3 TRACKER ================= -->
+        <section id="sdg" class="screen">
+          <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-7">
+            <div class="max-w-2xl">
+              <p class="eyebrow text-brand" data-i18n="eyebrow4"></p>
+              <h1 class="text-2xl font-semibold tracking-tight text-ink mt-2" data-i18n="h1Sdg"></h1>
+              <p class="text-[15px] text-muted mt-1.5 leading-relaxed" data-i18n="subSdg"></p>
+            </div>
+            <span class="chip chip-slate h-7 px-3" data-i18n="seriesChip"></span>
+          </div>
+
+          <div class="grid md:grid-cols-4 gap-4 mb-5">
+            <div class="surface p-5"><p class="eyebrow" data-i18n="k1"></p><p class="mono text-[22px] font-semibold text-ink mt-2">৳24,100</p><p class="text-[12px] text-muted mt-1" data-i18n="k1s"></p></div>
+            <div class="surface p-5"><p class="eyebrow" data-i18n="k2"></p><p class="mono text-[22px] font-semibold text-ink mt-2">0.95</p><p class="text-[12px] text-muted mt-1" data-i18n="k2s"></p></div>
+            <div class="surface p-5"><p class="eyebrow" data-i18n="k3"></p><p class="mono text-[22px] font-semibold text-ink mt-2">12%</p><p class="text-[12px] text-muted mt-1" data-i18n="k3s"></p></div>
+            <div class="surface p-5"><p class="eyebrow" data-i18n="k4"></p><p class="mono text-[22px] font-semibold text-ink mt-2">3.36 <span class="text-[13px] font-normal text-muted">kWh/L</span></p><p class="text-[12px] text-muted mt-1" data-i18n="k4s"></p></div>
+          </div>
+
+          <!-- Chart A -->
+          <div class="surface p-5 md:p-6 mb-5 grid-bg">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+              <div>
+                <p class="text-[15px] font-semibold text-ink" data-i18n="chAT"></p>
+                <p class="text-[12.5px] text-muted mt-0.5" data-i18n="chASub"></p>
+              </div>
+              <div class="flex flex-wrap gap-4 text-[12px] text-muted">
+                <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-[#38BDF8]"></span><span data-i18n="legCost"></span></span>
+                <span class="flex items-center gap-2"><span class="w-4 h-0.5 bg-brand"></span><span data-i18n="legKwh"></span></span>
+              </div>
+            </div>
+            <svg viewBox="0 0 700 320" class="w-full h-auto" role="img" aria-labelledby="chAT">
+              <defs>
+                <linearGradient id="gCost" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#BAE6FD"/></linearGradient>
+                <linearGradient id="gCostHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#A7F3D0"/></linearGradient>
+              </defs>
+              <g stroke="#E2E8F0" stroke-width="1">
+                <line x1="60" y1="40" x2="640" y2="40"/><line x1="60" y1="100" x2="640" y2="100"/><line x1="60" y1="160" x2="640" y2="160"/><line x1="60" y1="220" x2="640" y2="220"/><line x1="60" y1="280" x2="640" y2="280" stroke="#CBD5E1"/>
+              </g>
+              <g font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B" text-anchor="end">
+                <text x="50" y="44">৳60k</text><text x="50" y="104">৳45k</text><text x="50" y="164">৳30k</text><text x="50" y="224">৳15k</text><text x="50" y="284">৳0</text>
+              </g>
+              <g font-family="JetBrains Mono, monospace" font-size="10.5" fill="#059669" text-anchor="start">
+                <text x="648" y="44">1.2</text><text x="648" y="104">1.0</text><text x="648" y="164">0.8</text><text x="648" y="224">0.6</text><text x="648" y="284">0.4</text>
+              </g>
+              <g class="chart-group">
+                <g data-tip="tipBar" data-args="1|42,800|1.02"><rect class="chart-bar" x="92"  y="109" width="44" height="171" rx="4" fill="url(#gCost)"/></g>
+                <g data-tip="tipBar" data-args="2|39,600|0.98"><rect class="chart-bar" x="184" y="122" width="44" height="158" rx="4" fill="url(#gCost)"/></g>
+                <g data-tip="tipBar" data-args="3|51,200|1.05"><rect class="chart-bar" x="276" y="75"  width="44" height="205" rx="4" fill="url(#gCost)"/></g>
+                <g data-tip="tipBar" data-args="4|48,900|1.03"><rect class="chart-bar" x="368" y="84"  width="44" height="196" rx="4" fill="url(#gCost)"/></g>
+                <g data-tip="tipBar" data-args="5|26,400|0.95"><rect class="chart-bar" x="460" y="174" width="44" height="106" rx="4" fill="url(#gCostHi)"/></g>
+                <g data-tip="tipBar" data-args="6|24,100|0.95"><rect class="chart-bar" x="552" y="184" width="44" height="96"  rx="4" fill="url(#gCostHi)"/></g>
+              </g>
+              <polyline points="114,94 206,106 298,85 390,91 482,115 574,115" fill="none" stroke="#059669" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+              <g fill="#fff" stroke="#059669" stroke-width="2">
+                <circle class="node" data-tip="tipNode" data-args="1|1.02" cx="114" cy="94" r="4.5"/>
+                <circle class="node" data-tip="tipNode" data-args="2|0.98" cx="206" cy="106" r="4.5"/>
+                <circle class="node" data-tip="tipNode" data-args="3|1.05" cx="298" cy="85" r="4.5"/>
+                <circle class="node" data-tip="tipNode" data-args="4|1.03" cx="390" cy="91" r="4.5"/>
+                <circle class="node" data-tip="tipNode" data-args="5|0.95" cx="482" cy="115" r="4.5"/>
+                <circle class="node" data-tip="tipNode" data-args="6|0.95" cx="574" cy="115" r="4.5"/>
+              </g>
+              <g font-size="11.5" fill="#475569" text-anchor="middle" font-family="Inter, Noto Sans Bengali, sans-serif">
+                <text data-mlabel="1" x="114" y="302">M1</text><text data-mlabel="2" x="206" y="302">M2</text><text data-mlabel="3" x="298" y="302">M3</text><text data-mlabel="4" x="390" y="302">M4</text><text data-mlabel="5" x="482" y="302">M5</text><text data-mlabel="6" x="574" y="302">M6</text>
+              </g>
+              <g>
+                <line x1="528" y1="40" x2="528" y2="170" stroke="#0F172A" stroke-dasharray="3 3" stroke-width="1" opacity=".5"/>
+                <rect x="352" y="22" width="288" height="24" rx="6" fill="#0F172A"/>
+                <text id="annotA" x="496" y="38" font-size="11" fill="#fff" text-anchor="middle" font-family="Inter, Noto Sans Bengali, sans-serif"></text>
+              </g>
+            </svg>
+            <p class="text-[11.5px] text-muted mt-3" data-i18n="chANote"></p>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-5 mb-5">
+            <!-- Chart B -->
+            <div class="surface p-5 md:p-6">
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                  <p class="text-[15px] font-semibold text-ink" data-i18n="chBT"></p>
+                  <p class="text-[12.5px] text-muted mt-0.5" data-i18n="chBSub"></p>
+                </div>
+                <div class="flex gap-3 text-[12px] text-muted">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span><span data-i18n="legPeak"></span></span>
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#9FDDF3]"></span><span data-i18n="legOff"></span></span>
+                </div>
+              </div>
+              <svg viewBox="0 0 680 280" class="w-full h-auto" role="img" aria-labelledby="chBT">
+                <g stroke="#E2E8F0"><line x1="50" y1="65" x2="650" y2="65"/><line x1="50" y1="130" x2="650" y2="130"/><line x1="50" y1="195" x2="650" y2="195"/><line x1="50" y1="260" x2="650" y2="260" stroke="#CBD5E1"/></g>
+                <g class="chart-group">
+                  <g data-tip="tipSeg" data-args="1|24,000|61,000"><rect class="chart-seg" x="80" y="124" width="40" height="136" fill="#9FDDF3" rx="3"/><rect class="chart-seg" x="80" y="71" width="40" height="53" fill="#FBBF24" rx="3"/></g>
+                  <g data-tip="tipSeg" data-args="2|22,000|58,000"><rect class="chart-seg" x="180" y="131" width="40" height="129" fill="#9FDDF3" rx="3"/><rect class="chart-seg" x="180" y="82" width="40" height="49" fill="#FBBF24" rx="3"/></g>
+                  <g data-tip="tipSeg" data-args="3|26,500|65,500"><rect class="chart-seg" x="280" y="114" width="40" height="146" fill="#9FDDF3" rx="3"/><rect class="chart-seg" x="280" y="55" width="40" height="59" fill="#FBBF24" rx="3"/></g>
+                  <g data-tip="tipSeg" data-args="4|25,000|62,000"><rect class="chart-seg" x="380" y="122" width="40" height="138" fill="#9FDDF3" rx="3"/><rect class="chart-seg" x="380" y="66" width="40" height="56" fill="#FBBF24" rx="3"/></g>
+                  <g data-tip="tipSeg" data-args="5|14,000|70,000"><rect class="chart-seg" x="480" y="104" width="40" height="156" fill="#9FDDF3" rx="3"/><rect class="chart-seg" x="480" y="73" width="40" height="31" fill="#FBBF24" rx="3"/></g>
+                  <g data-tip="tipSeg" data-args="6|10,000|73,300"><rect class="chart-seg" x="580" y="97" width="40" height="163" fill="#9FDDF3" rx="3"/><rect class="chart-seg" x="580" y="75" width="40" height="22" fill="#FBBF24" rx="3"/></g>
+                </g>
+                <g font-size="11.5" fill="#475569" text-anchor="middle" font-family="Inter, Noto Sans Bengali, sans-serif">
+                  <text data-mlabel="1" x="100" y="278">M1</text><text data-mlabel="2" x="200" y="278">M2</text><text data-mlabel="3" x="300" y="278">M3</text><text data-mlabel="4" x="400" y="278">M4</text><text data-mlabel="5" x="500" y="278">M5</text><text data-mlabel="6" x="600" y="278">M6</text>
+                </g>
+              </svg>
+              <p class="text-[12px] text-muted mt-2" data-i18n="chBNote"></p>
+            </div>
+
+            <!-- Chart C -->
+            <div class="surface p-5 md:p-6">
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                  <p class="text-[15px] font-semibold text-ink" data-i18n="chCT"></p>
+                  <p class="text-[12.5px] text-muted mt-0.5" data-i18n="chCSub"></p>
+                </div>
+                <span class="chip chip-slate" data-i18n="chCChip"></span>
+              </div>
+              <svg viewBox="0 0 680 280" class="w-full h-auto" role="img" aria-labelledby="chCT">
+                <g stroke="#E2E8F0"><line x1="50" y1="65" x2="650" y2="65"/><line x1="50" y1="130" x2="650" y2="130"/><line x1="50" y1="195" x2="650" y2="195"/><line x1="50" y1="260" x2="650" y2="260" stroke="#CBD5E1"/></g>
+                <g class="chart-group">
+                  <rect class="chart-bar" data-tip="tipUnits" data-args="1|98,000" x="80"  y="64" width="40" height="196" rx="4" fill="#6CC4EA"/>
+                  <rect class="chart-bar" data-tip="tipUnits" data-args="2|101,000" x="180" y="58" width="40" height="202" rx="4" fill="#6CC4EA"/>
+                  <rect class="chart-bar" data-tip="tipUnits" data-args="3|92,000" x="280" y="76" width="40" height="184" rx="4" fill="#6CC4EA"/>
+                  <rect class="chart-bar" data-tip="tipUnits" data-args="4|95,000" x="380" y="70" width="40" height="190" rx="4" fill="#6CC4EA"/>
+                  <rect class="chart-bar" data-tip="tipUnits" data-args="5|99,000" x="480" y="62" width="40" height="198" rx="4" fill="#6CC4EA"/>
+                  <rect class="chart-bar" data-tip="tipUnits" data-args="6|102,500" x="580" y="55" width="40" height="205" rx="4" fill="#059669"/>
+                </g>
+                <g font-size="11.5" fill="#475569" text-anchor="middle" font-family="Inter, Noto Sans Bengali, sans-serif">
+                  <text data-mlabel="1" x="100" y="278">M1</text><text data-mlabel="2" x="200" y="278">M2</text><text data-mlabel="3" x="300" y="278">M3</text><text data-mlabel="4" x="400" y="278">M4</text><text data-mlabel="5" x="500" y="278">M5</text><text data-mlabel="6" x="600" y="278">M6</text>
+                </g>
+              </svg>
+              <p class="text-[12px] text-muted mt-2" data-i18n="chCNote"></p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-5 mb-5">
+            <!-- Chart D -->
+            <div class="lg:col-span-7 surface p-5 md:p-6">
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                  <p class="text-[15px] font-semibold text-ink" data-i18n="chDT"></p>
+                  <p class="text-[12.5px] text-muted mt-0.5" data-i18n="chDSub"></p>
+                </div>
+                <span class="chip chip-warn" data-i18n="chDChip"></span>
+              </div>
+              <svg viewBox="0 0 360 170" class="w-full h-auto" role="img" aria-labelledby="chDT">
+                <g stroke="#E2E8F0"><line x1="20" y1="20" x2="350" y2="20"/><line x1="20" y1="65" x2="350" y2="65"/><line x1="20" y1="110" x2="350" y2="110"/><line x1="20" y1="150" x2="350" y2="150" stroke="#CBD5E1"/></g>
+                <line x1="20" y1="41" x2="350" y2="41" stroke="#059669" stroke-dasharray="4 4" stroke-width="1"/>
+                <text id="baseLbl" x="350" y="36" font-size="9.5" fill="#059669" text-anchor="end" font-family="JetBrains Mono, monospace"></text>
+                <polyline points="30,46 90,41 150,44 210,48 270,101 330,136" fill="none" stroke="#D97706" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <g fill="#fff" stroke="#D97706" stroke-width="2">
+                  <circle class="node" data-tip="tipGen" data-args="1|3.78" cx="30" cy="46" r="4"/>
+                  <circle class="node" data-tip="tipGen" data-args="2|3.80" cx="90" cy="41" r="4"/>
+                  <circle class="node" data-tip="tipGen" data-args="3|3.79" cx="150" cy="44" r="4"/>
+                  <circle class="node" data-tip="tipGen" data-args="4|3.77" cx="210" cy="48" r="4"/>
+                  <circle class="node" data-tip="tipGen" data-args="5|3.52" cx="270" cy="101" r="4"/>
+                  <circle class="node" data-tip="tipGen" data-args="6|3.36" cx="330" cy="136" r="4"/>
+                </g>
+                <g font-size="10" fill="#64748B" text-anchor="middle" font-family="Inter, Noto Sans Bengali, sans-serif">
+                  <text data-mlabel="1" x="30" y="160">M1</text><text data-mlabel="2" x="90" y="160">M2</text><text data-mlabel="3" x="150" y="160">M3</text><text data-mlabel="4" x="210" y="160">M4</text><text data-mlabel="5" x="270" y="160">M5</text><text data-mlabel="6" x="330" y="160">M6</text>
+                </g>
+              </svg>
+              <p class="text-[12px] text-muted mt-2" data-i18n="chDNote"></p>
+            </div>
+
+            <!-- Decomposition -->
+            <div class="lg:col-span-5 surface p-5 md:p-6">
+              <p class="text-[15px] font-semibold text-ink" data-i18n="decT"></p>
+              <p class="text-[12.5px] text-muted mt-0.5 mb-5" data-i18n="decSub"></p>
+              <div class="space-y-4 text-[13px]">
+                <div>
+                  <div class="flex justify-between gap-3 mb-1.5"><span class="text-ink" data-i18n="decA"></span><span class="mono text-brand">−৳27,900</span></div>
+                  <div class="bar"><span style="width:100%"></span></div>
+                </div>
+                <div>
+                  <div class="flex justify-between gap-3 mb-1.5"><span class="text-ink" data-i18n="decB"></span><span class="mono text-warn">+৳3,100</span></div>
+                  <div class="bar warn"><span style="width:11%"></span></div>
+                </div>
+                <div>
+                  <div class="flex justify-between gap-3 mb-1.5"><span class="text-ink" data-i18n="decC"></span><span class="mono text-muted">৳0</span></div>
+                  <div class="bar"><span style="width:0%"></span></div>
+                </div>
+              </div>
+              <div class="mt-5 pt-4 border-t border-line text-[12.5px] text-muted leading-relaxed" data-i18n="decNote"></div>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="surface p-5 surface-hover"><p class="eyebrow" data-i18n="s1L"></p><p class="mono text-[20px] font-semibold text-ink mt-2">−৳44,600 <span data-i18n="perMonth" class="text-[13px] font-normal text-muted"></span></p><p class="text-[12px] text-muted mt-1" data-i18n="s1S"></p></div>
+            <div class="surface p-5 surface-hover"><p class="eyebrow" data-i18n="s2L"></p><p class="mono text-[20px] font-semibold text-ink mt-2"><span>≈ 0.00</span> <span data-i18n="perUnitKwh"></span></p><p class="text-[12px] text-muted mt-1" data-i18n="s2S"></p></div>
+            <div class="surface p-5 surface-hover"><p class="eyebrow" data-i18n="s3L"></p><p class="text-[16px] font-semibold text-ink mt-2" data-i18n="s3V"></p><p class="text-[12px] text-muted mt-1" data-i18n="s3S"></p></div>
+          </div>
+
+          <div class="mt-8">
+            <button class="btn btn-secondary" data-go="upload"><i data-lucide="rotate-ccw" class="w-4 h-4"></i><span data-i18n="btnBack"></span></button>
+          </div>
+        </section>
+
+        <footer class="mt-14 pt-6 border-t border-line text-center">
+          <p class="text-[13px] font-medium text-slate-700" data-i18n="footerDisclaimer"></p>
+          <p class="text-[12px] text-muted mt-1" data-i18n="footerSub"></p>
+          <p class="text-[11.5px] text-slate-400 mt-3 mono" data-i18n="footerKeys"></p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- File preview drawer -->
+  <div id="previewOverlay" class="overlay" aria-hidden="true">
+    <div class="absolute inset-0" data-close></div>
+    <aside class="drawer absolute right-0 top-0 bottom-0 w-full max-w-lg bg-white border-l border-line shadow-2xl flex flex-col">
+      <div class="h-14 px-5 border-b border-line flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="eyebrow" data-i18n="pvEyebrow"></p>
+          <p id="previewTitle" class="mono text-[13px] text-ink truncate mt-0.5"></p>
+        </div>
+        <button class="icon-btn" data-close data-i18n-aria="pvClose" aria-label="Close preview"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 flex-1 overflow-auto">
+        <div class="rounded-lg border border-line overflow-hidden">
+          <table class="w-full text-[12.5px]">
+            <thead id="previewHead" class="bg-slate-50 text-left text-[11px] uppercase tracking-wider text-muted"></thead>
+            <tbody id="previewBody" class="mono"></tbody>
+          </table>
+        </div>
+        <p class="text-[12px] text-muted mt-4 leading-relaxed" data-i18n="pvNote"></p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Referral brief modal -->
+  <div id="briefOverlay" class="overlay items-center justify-center p-4" aria-hidden="true">
+    <div class="absolute inset-0" data-close></div>
+    <div class="modal relative bg-white rounded-xl border border-line shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-auto">
+      <div class="h-14 px-5 border-b border-line flex items-center justify-between">
+        <div>
+          <p class="text-[14px] font-semibold text-ink" data-i18n="brTitle"></p>
+          <p class="text-[12px] text-muted" data-i18n="brSub"></p>
+        </div>
+        <button class="icon-btn" data-close data-i18n-aria="close" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div id="briefPrint" class="p-6 md:p-8">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-900 pb-4">
+          <div>
+            <p class="text-[16px] font-semibold text-ink" data-i18n="brHead"></p>
+            <p class="text-[12px] text-muted" data-i18n="brAim"></p>
+          </div>
+          <span class="chip chip-warn" data-i18n="brSample"></span>
+        </div>
+
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-[13px] mt-5">
+          <div><dt class="eyebrow" data-i18n="brCat"></dt><dd class="font-medium text-ink mt-1" data-i18n="brCatV"></dd></div>
+          <div><dt class="eyebrow" data-i18n="brPeriod"></dt><dd class="font-medium text-ink mt-1" data-i18n="brPeriodV"></dd></div>
+          <div><dt class="eyebrow" data-i18n="brIds"></dt><dd class="mono text-[12px] text-ink mt-1">DOC-BILL-OCT26-01 · DOC-GEN-Q3-01 · DOC-PROD-OCT26-01</dd></div>
+          <div><dt class="eyebrow" data-i18n="brBerc"></dt><dd class="text-[13px] text-ink mt-1" data-i18n="brBercV"></dd></div>
+        </dl>
+
+        <div class="mt-6">
+          <p class="eyebrow mb-2" data-i18n="brFind"></p>
+          <table class="w-full text-[13px] border border-line rounded-lg overflow-hidden">
+            <thead class="bg-slate-50 text-left text-[11px] uppercase tracking-wider text-muted">
+              <tr><th class="px-3 py-2 font-semibold" data-i18n="brTh1"></th><th class="px-3 py-2 font-semibold" data-i18n="brTh2"></th><th class="px-3 py-2 font-semibold text-right" data-i18n="brTh3"></th></tr>
+            </thead>
+            <tbody>
+              <tr class="border-t border-line"><td class="px-3 py-2.5" data-i18n="brR1"></td><td class="px-3 py-2.5" data-i18n="brR1s"></td><td class="px-3 py-2.5 mono text-right">৳37,500 / <span data-i18n="mo"></span></td></tr>
+              <tr class="border-t border-line"><td class="px-3 py-2.5" data-i18n="brR2"></td><td class="px-3 py-2.5" data-i18n="brR2s"></td><td class="px-3 py-2.5 mono text-right">~৳44,600 / <span data-i18n="mo"></span></td></tr>
+              <tr class="border-t border-line"><td class="px-3 py-2.5" data-i18n="brR3"></td><td class="px-3 py-2.5" data-i18n="brR3s"></td><td class="px-3 py-2.5 text-right" data-i18n="brR3a"></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <label class="flex items-start gap-3 mt-6 p-4 rounded-lg border border-line bg-slate-50 cursor-pointer">
+          <input id="signoff" type="checkbox" class="mt-1 w-4 h-4 accent-emerald-600" />
+          <span class="text-[13px]"><span class="font-medium text-ink" data-i18n="signT"></span><br/><span class="text-muted" data-i18n="signB"></span></span>
+        </label>
+
+        <p class="text-[11.5px] text-muted mt-5 leading-relaxed" data-i18n="brFoot"></p>
+      </div>
+
+      <div class="h-16 px-5 border-t border-line flex items-center justify-end gap-2">
+        <button id="copyBrief" class="btn btn-secondary"><i data-lucide="copy" class="w-4 h-4"></i><span data-i18n="btnCopy"></span></button>
+        <button onclick="window.print()" class="btn btn-primary"><i data-lucide="printer" class="w-4 h-4"></i><span data-i18n="btnPrint"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tip" class="rounded-lg bg-navy text-white text-[12px] px-3 py-2 shadow-xl">
+    <p class="font-semibold" id="tipTitle"></p>
+    <div class="text-slate-300 mono" id="tipBody"></div>
+    <p class="text-[10.5px] text-slate-400 mt-1" data-i18n="tipNote"></p>
+  </div>
+
+  <div id="toast" class="toast hide fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-navy text-white text-[13px] px-4 py-2.5 rounded-lg shadow-xl flex items-center gap-2 max-w-[90vw]">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    // =====================================================================
+    // UI STATE ONLY. No calculations, no fetch, no storage, no forms.
+    // Every number on this page is typed-in sample text, identical in both languages.
+    // =====================================================================
+
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+
+    // ---------- Translation dictionary (single source of truth) ----------
+    const DICT = {
+      en: {
+        pageTitle: 'WattBack · Evidence-Based Factory Energy Intelligence',
+        sampleStrong: 'Sample data for interface demonstration only.',
+        sampleRest: 'No values on this page are calculated or verified.',
+        tagline: 'Evidence-Based Factory Energy Intelligence',
+        workflow: 'Workflow',
+        navUpload: 'Document upload', navReview: 'Human review', navReport: 'Evidence report', navSdg: 'SDG 7.3 tracker',
+        screeningTitle: 'Screening, not an audit',
+        screeningBody: 'Findings are possibly avoidable until a certified auditor or factory engineer verifies them.',
+        competitionLine: 'Aethermind 2026 · Category 2.5 · SDG 7.3',
+        openNav: 'Open navigation', langGroup: 'Language',
+        themeToDark: 'Switch to dark mode', themeToLight: 'Switch to light mode',
+        keysChip: 'Keys 1–4',
+        crumb_upload: 'Document upload', crumb_review: 'Human review', crumb_report: 'Evidence report', crumb_sdg: 'SDG 7.3 tracker',
+        stepOf: 'Step {0} of 4',
+        stepLbl1: '01 · Upload', stepLbl2: '02 · Human review', stepLbl3: '03 · Evidence report', stepLbl4: '04 · SDG 7.3',
+        profileChip_mill: '33 kV mill · sample', profileChip_lt: 'LT-C workshop · sample',
+
+        // Screen 1
+        eyebrow1: 'Step 01 · Document ingestion',
+        h1Upload: 'Upload factory documents',
+        subUpload: 'Bring the bills and records your factory already keeps. Redact account and meter numbers first. WattBack never asks for utility passwords.',
+        btnSimUpload: 'Run upload demo', btnDemoClear: 'Clear dataset', btnDemoLoad: 'Load sample dataset',
+        factoryProfile: 'Factory profile',
+        profMillTitle: '33 kV industrial mill', badgeDefault: 'Default sample', badgeSample: 'Sample',
+        profMillDesc: 'Time-of-use metering, power-factor surcharge, 12 months of bills',
+        profLtTitle: 'Small industry LT-C workshop', profLtDesc: 'Low-voltage tariff, two bills, one generator log',
+        profNote_mill: 'Staged files and badges follow this profile. Review and report screens always show the 33 kV sample bill.',
+        profNote_lt: 'LT-C workshop profile: two bills and one generator log. Review and report screens still show the 33 kV sample bill.',
+        zBills_t: 'Utility electricity bills', zBills_s: 'Monthly bills, PDF or photo',
+        zGen_t: 'Backup generator log', zGen_s: 'Fuel litres and running hours',
+        zProd_t: 'Production output', zProd_s: 'Units produced per month',
+        dropHint: 'Drag files here, or click to choose',
+        noFiles: 'No files staged',
+        st_staged: 'Staged', st_uploading: 'Uploading (demo)', st_queued: 'Queued (sample)',
+        dropDemo: 'Demonstration only. Files are not read, stored or uploaded.',
+        loadFirst: 'Load the sample dataset first.',
+        trust1T: 'No utility passwords', trust1B: 'The factory provides files. We never log in.',
+        trust2T: 'Redact before upload', trust2B: 'Remove account, meter and address details.',
+        trust3T: 'Rule version shown', trust3B: 'Each finding shows the BERC rule status used.',
+        btnToReview: 'Continue to human review',
+
+        // Screen 2
+        eyebrow2: 'Step 02 · Human-in-the-loop verification',
+        h1Review: 'Check every value against its source',
+        subReview: 'AI reads and notices, fixed formulas decide money, and a person confirms every value. Nothing moves forward unreviewed.',
+        btnApproveAll: 'Approve all 4',
+        telemetry: 'Corrections logged: {0}',
+        zoomIn: 'Zoom in', zoomOut: 'Zoom out', clearHL: 'Clear highlights',
+        billTitle: 'Electricity bill · Industrial consumer',
+        billSub: 'Illustrative sample layout, not a real bill',
+        billMonth: 'Billing month: October 2026',
+        billTariff: 'Tariff category: 33 kV industrial (sample)',
+        bName: 'Consumer name', bAcct: 'Account no.', bMeter: 'Meter no.', bAddr: 'Address',
+        thLine: 'Line', thDesc: 'Description', thValue: 'Value',
+        rLoad: 'Sanctioned load (kW)', rPF: 'Power factor (average)', rPeak: 'Peak units, 5 PM–11 PM (kWh)',
+        rOff: 'Off-peak units, 11 PM–5 PM (kWh)', rEnergy: 'Energy charge', rSurch: 'Power factor surcharge',
+        valSample: 'sample',
+        billNote: 'Redacted bars stand in for consumer identifiers. All values are sample data.',
+        viewerHint: 'Hover a field on the right to locate its line on the document.',
+        extracted: 'Extracted fields', reviewedCount: '{0} of 4 reviewed',
+        f_pf: 'Power factor', f_peak: 'Peak units (kWh)', f_off: 'Off-peak units (kWh)', f_load: 'Sanctioned load (kW)',
+        l_pf: 'Line 6', l_peak: 'Line 9 · 5–11 PM', l_off: 'Line 10 · 11 PM–5 PM', l_load: 'Line 1',
+        sConf: 'Sample confidence', lowConf: 'Low confidence',
+        s_pending: 'Pending', s_approved: 'Approved', s_corrected: 'Corrected',
+        btnCorrect: 'Correct', btnApprove: 'Approve', btnApproved: 'Approved',
+        runChecks: 'Run deterministic checks',
+        unlockNote: 'Unlocks when all four values are approved or corrected.',
+
+        // Screen 3
+        eyebrow3: 'Step 03 · Auditable evidence report',
+        h1Report: 'What may be avoidable, and why',
+        subReport: 'Every finding is possibly avoidable until a qualified person verifies it. Nothing here is a confirmed saving.',
+        btnBrief: 'Referral brief (sample)', btnSdgTrack: 'SDG 7.3 tracker',
+        reconTitle: 'Cross-document reconciliation',
+        reconSub: 'Three uploaded files read against each other (sample)',
+        sampleData: 'Sample data',
+        nodeA: 'Utility bill', nodeAB: 'Grid input · power factor 0.90',
+        nodeB: 'Generator log', nodeBB: '4,200 L fuel · 14,100 kWh generated', nodeBF: 'Down from 3.80 kWh/L baseline',
+        nodeC: 'Production sheet', nodeCB: '102,500 units · reconciled',
+        perUnit: 'kWh/unit',
+        reconMath: '(83,300 + 14,100) ÷ 102,500 ≈ 0.95 kWh/unit · sample arithmetic, explanation only',
+        kpiAvoid: 'Potentially avoidable', perMonth: '/ month', kpiAvoidSub: 'Sample total of two cost findings · not verified',
+        kpiOpen: 'Open findings', toReview: 'to review', chipHigh1: '1 high', chipMed2: '2 medium',
+        kpiVerify: 'Verification status', kpiVerifyV: 'Pending engineer or certified auditor sign-off',
+        kpiVerifyS: 'No finding is closed in this prototype',
+        sevHigh: 'High severity', sevMed: 'Medium severity',
+        verifyChip: 'Needs Engineer / Certified Auditor Verification',
+        patternFlag: 'Pattern flag · no taka figure',
+        avoidable: 'Possibly avoidable',
+        f1T: 'Power factor surcharge', f1D: 'Power factor 0.90 sits 0.05 below the 0.95 threshold.', f1Sub: 'Sample, before VAT',
+        evidence: 'Evidence', ev1: 'Bill · Line 6 (PF 0.90)', ev2: 'Bill · Line 14 (surcharge)',
+        berc: 'BERC rule version', bercTag: 'June 2026 order · Secondary / verify',
+        recTitle: 'Recommended investigation',
+        f1Rec: 'Confirm the power-factor reading with the factory engineer and check the surcharge rule against the official BERC order. Correction equipment is not priced here.',
+        calcTitle: 'Calculation breakdown',
+        c1: '1 · Shortfall = 0.95 − 0.90 = 0.05',
+        c2: '2 · Steps of 0.01 = 5',
+        c3: '3 · Surcharge rate = 5 × 0.75% = 3.75%',
+        c4: '4 · Energy charge (sample) = ৳10,00,000',
+        c5: '5 · Surcharge before VAT = 3.75% × ৳10,00,000 = ৳37,500 / month',
+        calcNote: 'Static worked example for explanation only. Rule status is unconfirmed until checked against the official order.',
+        f2T: 'Peak-hour load concentration',
+        f2D: 'Peak units (5–11 PM) sit at a higher tariff. Moving load shifts cost, not energy.',
+        f2Sub: 'Sample, unofficial rates',
+        f2Rec: 'Review whether shift timing can move without affecting output. Track kWh per unit separately, because a lower bill alone is not SDG 7.3 progress.',
+        f3T: 'Backup generator fuel efficiency drift',
+        f3D: 'Output per litre fell from 3.80 to 3.36 kWh/L (sample). Cross-checked against recorded grid-outage days.',
+        f3Rec: 'Ask an engineer to inspect the generator and its fuel supply. No taka figure is shown, because the cause and cost are not yet established.',
+        docFacts: 'Document facts',
+        docFactsSub: 'Values printed on the source document (sample). These are read, not calculated.',
+        df1: 'Power factor · L6', df2: 'Peak units · L9', df3: 'Off-peak units · L10', df4: 'Energy charge · L13', df5: 'Surcharge · L14',
+        readTitle: 'How to read findings',
+        kFact: 'Fact', kFactT: 'Printed on a source document. Still needs a human check on the original.',
+        kFinding: 'Finding', kFindingT: 'A rule or pattern suggests a possible avoidable cost. Not confirmed until verified.',
+        footerDisclaimer: 'WattBack is a screening tool, not a certified energy audit. It does not guarantee savings.',
+        footerSub: 'Static interface prototype for Aethermind 2026 · Interface and documentation only · Sample data throughout',
+        footerKeys: 'Keys 1–4 switch screens · Esc closes dialogs',
+
+        // Screen 4
+        eyebrow4: 'Step 04 · UN SDG Target 7.3',
+        h1Sdg: 'Separate tariff shifts from real efficiency',
+        subSdg: 'Cost can fall because use moved to cheaper hours, or because output changed. kWh per unit of output shows whether the factory used less energy for the same product.',
+        seriesChip: 'Sample series · M1–M6',
+        k1: 'Monthly energy cost, M6', k1s: '−৳18,700 vs M1 (sample)',
+        k2: 'kWh per unit, M6', k2s: 'Flat since M5 (sample)',
+        k3: 'Peak share, M6', k3s: 'Down from 28% in M1 (sample)',
+        k4: 'Generator, M6', k4s: 'Baseline 3.80 (sample)',
+        chAT: 'Monthly cost and energy intensity',
+        chASub: 'Cost bars on the left axis · kWh per unit of output on the right axis',
+        legCost: 'Cost (৳)', legKwh: 'kWh / unit', legPeak: 'Peak', legOff: 'Off-peak',
+        annotA: 'M5–M6: cost falls, kWh per unit holds',
+        chANote: 'Sample values. Cost falling while kWh per unit holds points to a tariff or shift effect, not a physical efficiency gain.',
+        chBT: 'Peak vs off-peak grid use', chBSub: 'Monthly kWh, grid only (sample)',
+        chBNote: 'Peak share falls from about 28% in M1 to about 12% in M6 (sample). Shifting use off peak lowers cost but not kWh.',
+        chCT: 'Production volume', chCSub: 'Units produced per month (sample)', chCChip: 'Context for intensity',
+        chCNote: 'Output rose in M6, so part of any cost change reflects volume rather than efficiency.',
+        chDT: 'Generator efficiency', chDSub: 'kWh generated per litre of diesel (sample)', chDChip: 'Drift flagged from M5',
+        baseline: 'baseline 3.80',
+        chDNote: 'Output per litre fell after M4 on grid-outage days. Flagged for engineer inspection, with no taka figure attached.',
+        decT: 'What drove the M4 → M6 cost change',
+        decSub: 'Cost fell by ৳24,800 (sample). Illustrative split:',
+        decA: 'Tariff and peak-shift effect', decB: 'Production volume effect', decC: 'Physical efficiency effect',
+        decNote: 'No physical efficiency gain is claimed. The split is a sample illustration, not a verified attribution.',
+        s1L: 'Cost change (sample)', s1S: 'Illustrative peak-to-off-peak shift only',
+        s2L: 'Energy intensity change (sample)', perUnitKwh: 'kWh/unit', s2S: 'No physical reduction shown',
+        s3L: 'Verification', s3V: 'Baseline not yet agreed', s3S: 'Savings claims need an agreed baseline',
+        btnBack: 'Back to start',
+        tipNote: 'Sample figure',
+        tipBar: 'Cost ৳{1}|kWh per unit {2}',
+        tipNode: 'kWh per unit {1}',
+        tipSeg: 'Peak {1} kWh|Off-peak {2} kWh',
+        tipUnits: '{1} units',
+        tipGen: '{1} kWh/L',
+        monthLabelPrefix: 'M',
+
+        // Modals and toasts
+        pvEyebrow: 'Read-only sample preview', pvClose: 'Close preview',
+        pvNote: 'Three sample rows for layout only. The file is not uploaded, parsed, or verified.',
+        pv_date: 'Date', pv_fuel: 'Fuel (L)', pv_hours: 'Hours', pv_note: 'Note',
+        pv_week: 'Week', pv_units: 'Units', pv_shifts: 'Shifts', pv_line: 'Line',
+        pv_row: 'Row', pv_field: 'Field', pv_value: 'Value', pv_status: 'Status',
+        pv_grid: 'Grid outage', pv_maint: 'Maintenance', pv_load: 'Load shed', pv_routine: 'Routine check',
+        pv_sample: 'sample', pv_sfield: 'Sample field', pv_notparsed: 'Not parsed',
+        pv_w1: 'Oct wk 1', pv_w2: 'Oct wk 2', pv_w3: 'Oct wk 3',
+        pv_d1: '01 Aug 2026', pv_d2: '14 Aug 2026', pv_d3: '29 Aug 2026',
+        pv_e1: '03 Aug 2026', pv_e2: '17 Aug 2026', pv_e3: '31 Aug 2026',
+        close: 'Close',
+        brTitle: 'Auditor referral summary', brSub: 'Print preview · sample data',
+        brHead: 'WattBack · Auditor referral summary', brAim: 'Aethermind 2026 · Screening output for qualified review',
+        brSample: 'SAMPLE · NOT VERIFIED',
+        brCat: 'Factory category', brCatV: '33 kV industrial mill (sample)',
+        brPeriod: 'Billing period', brPeriodV: 'Aug – Oct 2026 (sample)',
+        brIds: 'Redacted document IDs', brBerc: 'BERC rule version tag', brBercV: 'June 2026 order · Secondary / verify',
+        brFind: 'Flagged findings',
+        brTh1: 'Finding', brTh2: 'Status', brTh3: 'Amount (sample)',
+        brR1: 'Power factor surcharge (PF 0.90)', brR1s: 'Possibly avoidable',
+        brR2: 'Peak-hour load concentration', brR2s: 'Needs verification',
+        brR3: 'Generator fuel efficiency drift', brR3s: 'Pattern flag', brR3a: 'No taka figure',
+        mo: 'mo',
+        signT: 'Engineer / certified auditor verification',
+        signB: 'I have reviewed these findings against the source documents. Signature field, not active in this prototype.',
+        brFoot: 'WattBack is a screening tool, not a certified energy audit. It does not guarantee savings. All figures are sample data for interface demonstration only.',
+        btnCopy: 'Copy brief summary', btnPrint: 'Print',
+        toastCopied: 'Mock referral summary copied to clipboard',
+        toastCopyFail: 'Copy is not available here. Select the text to copy it.'
+      },
+
+      bn: {
+        pageTitle: 'WattBack · প্রমাণভিত্তিক কারখানা জ্বালানি বুদ্ধিমত্তা',
+        sampleStrong: 'শুধু ইন্টারফেস প্রদর্শনের জন্য নমুনা তথ্য।',
+        sampleRest: 'এই পাতার কোনো মান হিসাব বা যাচাই করা হয়নি।',
+        tagline: 'প্রমাণভিত্তিক কারখানা জ্বালানি বুদ্ধিমত্তা',
+        workflow: 'কর্মপ্রবাহ',
+        navUpload: 'নথি আপলোড', navReview: 'মানব যাচাই', navReport: 'প্রমাণভিত্তিক প্রতিবেদন', navSdg: 'SDG 7.3 ট্র্যাকার',
+        screeningTitle: 'এটি স্ক্রিনিং, নিরীক্ষা নয়',
+        screeningBody: 'সনদপ্রাপ্ত নিরীক্ষক বা কারখানার প্রকৌশলী যাচাই না করা পর্যন্ত প্রতিটি ফলাফল সম্ভাব্য এড়ানোযোগ্য হিসেবে গণ্য হবে।',
+        competitionLine: 'Aethermind 2026 · ক্যাটাগরি 2.5 · SDG 7.3',
+        openNav: 'নেভিগেশন খুলুন', langGroup: 'ভাষা',
+        themeToDark: 'ডার্ক মোডে যান', themeToLight: 'লাইট মোডে যান',
+        keysChip: 'কী 1–4',
+        crumb_upload: 'নথি আপলোড', crumb_review: 'মানব যাচাই', crumb_report: 'প্রমাণভিত্তিক প্রতিবেদন', crumb_sdg: 'SDG 7.3 ট্র্যাকার',
+        stepOf: 'ধাপ {0} / 4',
+        stepLbl1: '01 · আপলোড', stepLbl2: '02 · মানব যাচাই', stepLbl3: '03 · প্রমাণ প্রতিবেদন', stepLbl4: '04 · SDG 7.3',
+        profileChip_mill: '33 kV মিল · নমুনা', profileChip_lt: 'LT-C ওয়ার্কশপ · নমুনা',
+
+        eyebrow1: 'ধাপ 01 · নথি গ্রহণ',
+        h1Upload: 'কারখানার নথি আপলোড করুন',
+        subUpload: 'কারখানার যে বিল ও রেকর্ড ইতোমধ্যে রাখা হয়, সেগুলো দিন। আগে হিসাব ও মিটার নম্বর মুছে ফেলুন। WattBack কখনো বিদ্যুৎ সংস্থার পাসওয়ার্ড চায় না।',
+        btnSimUpload: 'আপলোড ডেমো চালান', btnDemoClear: 'ডেটাসেট মুছুন', btnDemoLoad: 'নমুনা ডেটাসেট লোড করুন',
+        factoryProfile: 'কারখানার প্রোফাইল',
+        profMillTitle: '33 kV শিল্প মিল', badgeDefault: 'ডিফল্ট নমুনা', badgeSample: 'নমুনা',
+        profMillDesc: 'টাইম-অফ-ইউজ মিটারিং, পাওয়ার ফ্যাক্টর সারচার্জ, 12 মাসের বিল',
+        profLtTitle: 'ছোট শিল্প LT-C ওয়ার্কশপ', profLtDesc: 'নিম্ন-ভোল্টেজ ট্যারিফ, দুটি বিল, একটি জেনারেটর লগ',
+        profNote_mill: 'নির্বাচিত প্রোফাইল অনুযায়ী নথির তালিকা ও চিহ্ন বদলায়। যাচাই ও প্রতিবেদন পাতায় সব সময় 33 kV নমুনা বিল দেখানো হয়।',
+        profNote_lt: 'LT-C ওয়ার্কশপ প্রোফাইল: দুটি বিল ও একটি জেনারেটর লগ। যাচাই ও প্রতিবেদন পাতায় এখনও 33 kV নমুনা বিল দেখানো হয়।',
+        zBills_t: 'বিদ্যুৎ বিল', zBills_s: 'মাসিক বিল, PDF বা ছবি',
+        zGen_t: 'ব্যাকআপ জেনারেটর লগ', zGen_s: 'জ্বালানির লিটার ও চালুর ঘণ্টা',
+        zProd_t: 'উৎপাদনের পরিমাণ', zProd_s: 'মাসে উৎপাদিত ইউনিট',
+        dropHint: 'ফাইল এখানে টেনে আনুন, অথবা বেছে নিতে ক্লিক করুন',
+        noFiles: 'কোনো ফাইল যুক্ত করা হয়নি',
+        st_staged: 'যুক্ত করা হয়েছে', st_uploading: 'আপলোড হচ্ছে (ডেমো)', st_queued: 'সারিতে আছে (নমুনা)',
+        dropDemo: 'শুধু ডেমো। ফাইল পড়া, সংরক্ষণ বা আপলোড করা হয় না।',
+        loadFirst: 'আগে নমুনা ডেটাসেট লোড করুন।',
+        trust1T: 'বিদ্যুৎ সংস্থার পাসওয়ার্ড লাগে না', trust1B: 'কারখানা নথি দেয়। আমরা কখনো লগইন করি না।',
+        trust2T: 'আপলোডের আগে মুছে ফেলুন', trust2B: 'হিসাব, মিটার ও ঠিকানার তথ্য সরিয়ে ফেলুন।',
+        trust3T: 'নিয়মের সংস্করণ দেখানো হয়', trust3B: 'প্রতিটি ফলাফলে ব্যবহৃত BERC নিয়মের অবস্থা দেখানো হয়।',
+        btnToReview: 'মানব যাচাইয়ে এগিয়ে যান',
+
+        eyebrow2: 'ধাপ 02 · মানব যাচাইকরণ',
+        h1Review: 'প্রতিটি মান তার উৎসের সঙ্গে মিলিয়ে দেখুন',
+        subReview: 'AI পড়ে ও লক্ষ করে, নির্দিষ্ট সূত্র টাকার হিসাব করে, এবং একজন ব্যক্তি প্রতিটি মান নিশ্চিত করেন। যাচাই ছাড়া কিছুই এগোয় না।',
+        btnApproveAll: 'সব 4টি অনুমোদন করুন',
+        telemetry: 'সংশোধন লগ: {0}',
+        zoomIn: 'বড় করুন', zoomOut: 'ছোট করুন', clearHL: 'হাইলাইট সরান',
+        billTitle: 'বিদ্যুৎ বিল · শিল্প গ্রাহক',
+        billSub: 'উদাহরণমূলক নমুনা বিন্যাস, প্রকৃত বিল নয়',
+        billMonth: 'বিলের মাস: অক্টোবর 2026',
+        billTariff: 'ট্যারিফ শ্রেণি: 33 kV শিল্প (নমুনা)',
+        bName: 'গ্রাহকের নাম', bAcct: 'হিসাব নম্বর', bMeter: 'মিটার নম্বর', bAddr: 'ঠিকানা',
+        thLine: 'লাইন', thDesc: 'বিবরণ', thValue: 'মান',
+        rLoad: 'চুক্তিকৃত লোড (kW)', rPF: 'পাওয়ার ফ্যাক্টর (গড়)', rPeak: 'পিক আওয়ারে ইউনিট, বিকাল 5টা–রাত 11টা (kWh)',
+        rOff: 'অফ-পিক আওয়ারে ইউনিট, রাত 11টা–বিকাল 5টা (kWh)', rEnergy: 'বিদ্যুৎ ব্যয়', rSurch: 'পাওয়ার ফ্যাক্টর সারচার্জ',
+        valSample: 'নমুনা',
+        billNote: 'কালো দাগগুলো গ্রাহক শনাক্তকারী তথ্যের জায়গায় বসানো হয়েছে। সব মান নমুনা।',
+        viewerHint: 'ডানদিকের কোনো ঘরে হভার করলে নথিতে তার লাইন দেখাবে।',
+        extracted: 'নিষ্কাশিত তথ্য', reviewedCount: '4টির মধ্যে {0}টি যাচাই হয়েছে',
+        f_pf: 'পাওয়ার ফ্যাক্টর', f_peak: 'পিক আওয়ারে ইউনিট (kWh)', f_off: 'অফ-পিক ইউনিট (kWh)', f_load: 'চুক্তিকৃত লোড (kW)',
+        l_pf: 'লাইন 6', l_peak: 'লাইন 9 · বিকাল 5–রাত 11টা', l_off: 'লাইন 10 · রাত 11টা–বিকাল 5টা', l_load: 'লাইন 1',
+        sConf: 'নমুনা আস্থার মাত্রা', lowConf: 'কম আস্থা',
+        s_pending: 'অপেক্ষমাণ', s_approved: 'অনুমোদিত', s_corrected: 'সংশোধিত',
+        btnCorrect: 'সংশোধন', btnApprove: 'অনুমোদন', btnApproved: 'অনুমোদিত',
+        runChecks: 'নির্ধারিত যাচাই চালান',
+        unlockNote: 'চারটি মান অনুমোদিত বা সংশোধিত হলে এই বোতাম সক্রিয় হবে।',
+
+        eyebrow3: 'ধাপ 03 · নিরীক্ষাযোগ্য প্রমাণভিত্তিক প্রতিবেদন',
+        h1Report: 'কোন ব্যয় এড়ানো সম্ভব, এবং কেন',
+        subReport: 'যোগ্য ব্যক্তি যাচাই না করা পর্যন্ত প্রতিটি ফলাফল সম্ভাব্য এড়ানোযোগ্য। এখানে কোনো নিশ্চিত সাশ্রয় দেখানো হয়নি।',
+        btnBrief: 'সুপারিশপত্র (নমুনা)', btnSdgTrack: 'SDG 7.3 ট্র্যাকার',
+        reconTitle: 'একাধিক নথির সমন্বিত মিলকরণ',
+        reconSub: 'আপলোড করা তিনটি নথি একে অন্যের সঙ্গে মিলিয়ে পড়া হয়েছে (নমুনা)',
+        sampleData: 'নমুনা তথ্য',
+        nodeA: 'বিদ্যুৎ বিল', nodeAB: 'গ্রিড থেকে ইনপুট · পাওয়ার ফ্যাক্টর 0.90',
+        nodeB: 'জেনারেটর লগ', nodeBB: '4,200 L জ্বালানি · 14,100 kWh উৎপাদিত', nodeBF: 'বেসলাইন 3.80 kWh/L থেকে কমেছে',
+        nodeC: 'উৎপাদন শিট', nodeCB: '102,500 ইউনিট · মেলানো হয়েছে',
+        perUnit: 'kWh/ইউনিট',
+        reconMath: '(83,300 + 14,100) ÷ 102,500 ≈ 0.95 kWh/ইউনিট · নমুনা হিসাব, শুধু ব্যাখ্যার জন্য',
+        kpiAvoid: 'সম্ভাব্য এড়ানোযোগ্য ব্যয়', perMonth: '/ মাস', kpiAvoidSub: 'দুটি ব্যয় ফলাফলের নমুনা যোগফল · যাচাই করা হয়নি',
+        kpiOpen: 'খোলা ফলাফল', toReview: 'পর্যালোচনার জন্য', chipHigh1: '1 উচ্চ', chipMed2: '2 মাঝারি',
+        kpiVerify: 'যাচাইয়ের অবস্থা', kpiVerifyV: 'কারখানার প্রকৌশলী বা সনদপ্রাপ্ত নিরীক্ষকের স্বাক্ষর বাকি',
+        kpiVerifyS: 'এই প্রোটোটাইপে কোনো ফলাফল বন্ধ করা হয়নি',
+        sevHigh: 'উচ্চ গুরুত্ব', sevMed: 'মাঝারি গুরুত্ব',
+        verifyChip: 'প্রকৌশলী / সনদপ্রাপ্ত নিরীক্ষকের যাচাই প্রয়োজন',
+        patternFlag: 'ধরন-চিহ্নিতকরণ · টাকার পরিমাণ নেই',
+        avoidable: 'সম্ভাব্য এড়ানোযোগ্য',
+        f1T: 'পাওয়ার ফ্যাক্টর সারচার্জ', f1D: 'পাওয়ার ফ্যাক্টর 0.90, সীমার 0.95 থেকে 0.05 কম।', f1Sub: 'নমুনা, ভ্যাটের আগে',
+        evidence: 'প্রমাণ', ev1: 'বিল · লাইন 6 (PF 0.90)', ev2: 'বিল · লাইন 14 (সারচার্জ)',
+        berc: 'BERC নিয়মের সংস্করণ', bercTag: 'জুন 2026 আদেশ · দ্বিতীয় সূত্র / যাচাই প্রয়োজন',
+        recTitle: 'সুপারিশকৃত অনুসন্ধান',
+        f1Rec: 'কারখানার প্রকৌশলীর সঙ্গে পাওয়ার ফ্যাক্টরের রিডিং নিশ্চিত করুন, এবং সরকারি BERC আদেশের সঙ্গে সারচার্জের নিয়ম মিলিয়ে দেখুন। সংশোধন সরঞ্জামের খরচ এখানে হিসাব করা হয়নি।',
+        calcTitle: 'হিসাবের বিবরণ',
+        c1: '1 · ঘাটতি = 0.95 − 0.90 = 0.05',
+        c2: '2 · 0.01-এর ধাপ = 5',
+        c3: '3 · সারচার্জের হার = 5 × 0.75% = 3.75%',
+        c4: '4 · বিদ্যুৎ ব্যয় (নমুনা) = ৳10,00,000',
+        c5: '5 · ভ্যাটের আগে সারচার্জ = 3.75% × ৳10,00,000 = ৳37,500 / মাস',
+        calcNote: 'এটি ব্যাখ্যার জন্য স্থির উদাহরণ। নিয়মের অবস্থা অফিসিয়াল আদেশের সঙ্গে না মেলানো পর্যন্ত নিশ্চিত নয়।',
+        f2T: 'পিক আওয়ারে লোড বেশি',
+        f2D: 'পিক আওয়ারের (বিকাল 5–রাত 11টা) ইউনিট বেশি দামে পড়ে। লোড সরালে ব্যয় বদলায়, শক্তি নয়।',
+        f2Sub: 'নমুনা, অনানুষ্ঠানিক হার',
+        f2Rec: 'উৎপাদন না কমিয়ে শিফটের সময় সরানো যায় কি না, তা দেখুন। প্রতি ইউনিটে kWh আলাদাভাবে ট্র্যাক করুন, কারণ শুধু কম বিল SDG 7.3-এর অগ্রগতি নয়।',
+        f3T: 'ব্যাকআপ জেনারেটরের জ্বালানি দক্ষতায় পতন',
+        f3D: 'প্রতি লিটারে উৎপাদন 3.80 থেকে 3.36 kWh/L-এ নেমেছে (নমুনা)। গ্রিড বিচ্ছিন্নতার নথিভুক্ত দিনের সঙ্গে মিলিয়ে দেখা হয়েছে।',
+        f3Rec: 'একজন প্রকৌশলীকে জেনারেটর ও জ্বালানি সরবরাহ পরীক্ষা করতে বলুন। কারণ ও ব্যয় এখনো নিশ্চিত না হওয়ায় টাকার পরিমাণ দেখানো হয়নি।',
+        docFacts: 'নথির তথ্য',
+        docFactsSub: 'মূল নথিতে ছাপা মান (নমুনা)। এগুলো পড়া হয়েছে, হিসাব করা হয়নি।',
+        df1: 'পাওয়ার ফ্যাক্টর · L6', df2: 'পিক ইউনিট · L9', df3: 'অফ-পিক ইউনিট · L10', df4: 'বিদ্যুৎ ব্যয় · L13', df5: 'সারচার্জ · L14',
+        readTitle: 'ফলাফল কীভাবে পড়বেন',
+        kFact: 'তথ্য', kFactT: 'মূল নথিতে ছাপা। তবুও মূল নথির সঙ্গে মানুষের যাচাই দরকার।',
+        kFinding: 'ফলাফল', kFindingT: 'একটি নিয়ম বা ধরন সম্ভাব্য এড়ানোযোগ্য ব্যয়ের ইঙ্গিত দেয়। যাচাই না হওয়া পর্যন্ত নিশ্চিত নয়।',
+        footerDisclaimer: 'WattBack একটি স্ক্রিনিং টুল, সনদপ্রাপ্ত জ্বালানি নিরীক্ষা নয়। এটি সাশ্রয়ের নিশ্চয়তা দেয় না।',
+        footerSub: 'Aethermind 2026-এর জন্য স্থির ইন্টারফেস প্রোটোটাইপ · শুধু ইন্টারফেস ও নথি · সর্বত্র নমুনা তথ্য',
+        footerKeys: 'কী 1–4 দিয়ে পাতা বদলান · Esc দিয়ে ডায়ালগ বন্ধ',
+
+        eyebrow4: 'ধাপ 04 · জাতিসংঘ SDG লক্ষ্যমাত্রা 7.3',
+        h1Sdg: 'ট্যারিফের পরিবর্তন ও প্রকৃত দক্ষতা আলাদা করে দেখুন',
+        subSdg: 'সস্তা সময়ে ব্যবহার সরানো বা উৎপাদনের পরিবর্তনের কারণে ব্যয় কমতে পারে। উৎপাদনের প্রতি ইউনিটে kWh দেখায়, একই পণ্যে কারখানা কম শক্তি ব্যবহার করছে কি না।',
+        seriesChip: 'নমুনা ধারা · মাস 1–6',
+        k1: 'মাসিক জ্বালানি ব্যয়, মাস 6', k1s: 'মাস 1-এর তুলনায় −৳18,700 (নমুনা)',
+        k2: 'প্রতি ইউনিটে kWh, মাস 6', k2s: 'মাস 5 থেকে স্থির (নমুনা)',
+        k3: 'পিক আওয়ারের অংশ, মাস 6', k3s: 'মাস 1-এর 28% থেকে কমেছে (নমুনা)',
+        k4: 'জেনারেটর, মাস 6', k4s: 'বেসলাইন 3.80 (নমুনা)',
+        chAT: 'মাসিক ব্যয় ও জ্বালানি তীব্রতা',
+        chASub: 'বাম অক্ষে ব্যয়ের বার · ডান অক্ষে উৎপাদনের প্রতি ইউনিটে kWh',
+        legCost: 'ব্যয় (৳)', legKwh: 'kWh / ইউনিট', legPeak: 'পিক', legOff: 'অফ-পিক',
+        annotA: 'মাস 5–6: ব্যয় কমেছে, প্রতি ইউনিটে kWh স্থির',
+        chANote: 'নমুনা মান। প্রতি ইউনিটে kWh স্থির থাকা অবস্থায় ব্যয় কমা ট্যারিফ বা শিফটের প্রভাব নির্দেশ করে, শারীরিক দক্ষতার উন্নতি নয়।',
+        chBT: 'পিক বনাম অফ-পিক গ্রিড ব্যবহার', chBSub: 'মাসিক kWh, শুধু গ্রিড (নমুনা)',
+        chBNote: 'পিক আওয়ারের অংশ মাস 1-এ প্রায় 28% থেকে মাস 6-এ প্রায় 12%-এ নেমেছে (নমুনা)। অফ-পিকে ব্যবহার সরালে ব্যয় কমে, kWh নয়।',
+        chCT: 'উৎপাদনের পরিমাণ', chCSub: 'মাসে উৎপাদিত ইউনিট (নমুনা)', chCChip: 'তীব্রতার প্রেক্ষাপট',
+        chCNote: 'মাস 6-এ উৎপাদন বেড়েছে, তাই ব্যয়ের কিছু পরিবর্তন দক্ষতার নয়, পরিমাণের প্রতিফলন।',
+        chDT: 'জেনারেটরের দক্ষতা', chDSub: 'প্রতি লিটার ডিজেলে উৎপাদিত kWh (নমুনা)', chDChip: 'মাস 5 থেকে পতন চিহ্নিত',
+        baseline: 'বেসলাইন 3.80',
+        chDNote: 'গ্রিড বিচ্ছিন্নতার দিনে মাস 4-এর পর প্রতি লিটারে উৎপাদন কমেছে। প্রকৌশলীর পরীক্ষার জন্য চিহ্নিত, টাকার পরিমাণ যুক্ত নেই।',
+        decT: 'মাস 4 → 6 ব্যয় পরিবর্তনের কারণ',
+        decSub: 'ব্যয় কমেছে ৳24,800 (নমুনা)। উদাহরণমূলক বিভাজন:',
+        decA: 'ট্যারিফ ও পিক-শিফটের প্রভাব', decB: 'উৎপাদনের পরিমাণের প্রভাব', decC: 'শারীরিক দক্ষতার প্রভাব',
+        decNote: 'শারীরিক দক্ষতার কোনো উন্নতি দাবি করা হচ্ছে না। এই বিভাজন একটি নমুনা উদাহরণ, যাচাইকৃত হিসাব নয়।',
+        s1L: 'ব্যয়ের পরিবর্তন (নমুনা)', s1S: 'শুধু পিক থেকে অফ-পিকে স্থানান্তরের উদাহরণ',
+        s2L: 'শক্তি তীব্রতার পরিবর্তন (নমুনা)', perUnitKwh: 'kWh/ইউনিট', s2S: 'কোনো শারীরিক হ্রাস দেখানো হয়নি',
+        s3L: 'যাচাই', s3V: 'বেসলাইন এখনো নির্ধারিত হয়নি', s3S: 'সাশ্রয়ের দাবির জন্য সম্মত বেসলাইন প্রয়োজন',
+        btnBack: 'শুরুতে ফিরুন',
+        tipNote: 'নমুনা তথ্য',
+        tipBar: 'ব্যয় ৳{1}|প্রতি ইউনিটে kWh {2}',
+        tipNode: 'প্রতি ইউনিটে kWh {1}',
+        tipSeg: 'পিক {1} kWh|অফ-পিক {2} kWh',
+        tipUnits: '{1} ইউনিট',
+        tipGen: '{1} kWh/L',
+        monthLabelPrefix: 'মাস ',
+
+        pvEyebrow: 'শুধু-পড়ার নমুনা প্রিভিউ', pvClose: 'প্রিভিউ বন্ধ করুন',
+        pvNote: 'শুধু বিন্যাসের জন্য তিনটি নমুনা সারি। ফাইলটি আপলোড, বিশ্লেষণ বা যাচাই করা হয়নি।',
+        pv_date: 'তারিখ', pv_fuel: 'জ্বালানি (L)', pv_hours: 'ঘণ্টা', pv_note: 'মন্তব্য',
+        pv_week: 'সপ্তাহ', pv_units: 'ইউনিট', pv_shifts: 'শিফট', pv_line: 'লাইন',
+        pv_row: 'সারি', pv_field: 'ক্ষেত্র', pv_value: 'মান', pv_status: 'অবস্থা',
+        pv_grid: 'গ্রিড বিচ্ছিন্নতা', pv_maint: 'রক্ষণাবেক্ষণ', pv_load: 'লোড শেডিং', pv_routine: 'নিয়মিত পরীক্ষা',
+        pv_sample: 'নমুনা', pv_sfield: 'নমুনা ক্ষেত্র', pv_notparsed: 'বিশ্লেষণ করা হয়নি',
+        pv_w1: 'অক্টোবর, সপ্তাহ 1', pv_w2: 'অক্টোবর, সপ্তাহ 2', pv_w3: 'অক্টোবর, সপ্তাহ 3',
+        pv_d1: '01 আগস্ট 2026', pv_d2: '14 আগস্ট 2026', pv_d3: '29 আগস্ট 2026',
+        pv_e1: '03 আগস্ট 2026', pv_e2: '17 আগস্ট 2026', pv_e3: '31 আগস্ট 2026',
+        close: 'বন্ধ করুন',
+        brTitle: 'নিরীক্ষকের কাছে সুপারিশ সারসংক্ষেপ', brSub: 'মুদ্রণ প্রিভিউ · নমুনা তথ্য',
+        brHead: 'WattBack · নিরীক্ষকের কাছে সুপারিশ সারসংক্ষেপ', brAim: 'Aethermind 2026 · যোগ্য ব্যক্তির পর্যালোচনার জন্য স্ক্রিনিং ফলাফল',
+        brSample: 'নমুনা · যাচাই করা হয়নি',
+        brCat: 'কারখানার ধরন', brCatV: '33 kV শিল্প মিল (নমুনা)',
+        brPeriod: 'বিলের সময়কাল', brPeriodV: 'আগস্ট – অক্টোবর 2026 (নমুনা)',
+        brIds: 'মুছে ফেলা নথির আইডি', brBerc: 'BERC নিয়মের সংস্করণ', brBercV: 'জুন 2026 আদেশ · দ্বিতীয় সূত্র / যাচাই প্রয়োজন',
+        brFind: 'চিহ্নিত ফলাফল',
+        brTh1: 'ফলাফল', brTh2: 'অবস্থা', brTh3: 'পরিমাণ (নমুনা)',
+        brR1: 'পাওয়ার ফ্যাক্টর সারচার্জ (PF 0.90)', brR1s: 'সম্ভাব্য এড়ানোযোগ্য',
+        brR2: 'পিক আওয়ারে লোড বেশি', brR2s: 'যাচাই প্রয়োজন',
+        brR3: 'জেনারেটরের জ্বালানি দক্ষতায় পতন', brR3s: 'ধরন-চিহ্নিতকরণ', brR3a: 'টাকার পরিমাণ নেই',
+        mo: 'মাস',
+        signT: 'প্রকৌশলী / সনদপ্রাপ্ত নিরীক্ষকের যাচাই',
+        signB: 'আমি মূল নথির সঙ্গে এই ফলাফলগুলো পর্যালোচনা করেছি। স্বাক্ষরের ঘর, এই প্রোটোটাইপে সক্রিয় নয়।',
+        brFoot: 'WattBack একটি স্ক্রিনিং টুল, সনদপ্রাপ্ত জ্বালানি নিরীক্ষা নয়। এটি সাশ্রয়ের নিশ্চয়তা দেয় না। সব পরিসংখ্যান শুধু ইন্টারফেস প্রদর্শনের নমুনা তথ্য।',
+        btnCopy: 'সারসংক্ষেপ কপি করুন', btnPrint: 'প্রিন্ট করুন',
+        toastCopied: 'সুপারিশ সারসংক্ষেপ (নমুনা) ক্লিপবোর্ডে কপি হয়েছে',
+        toastCopyFail: 'এখানে কপি করা সম্ভব নয়। লেখা নির্বাচন করে কপি করুন।'
+      }
+    };
+
+    // ---------- i18n engine ----------
+    let lang = 'en';
+    const t = (key, ...args) => {
+      let s = (DICT[lang] && DICT[lang][key]) ?? DICT.en[key] ?? key;
+      args.forEach((a, i) => { s = s.split('{' + i + '}').join(a); });
+      return s;
+    };
+    const monthLabel = n => lang === 'bn' ? `${t('monthLabelPrefix')}${n}` : `M${n}`;
+
+    function applyStatic() {
+      document.documentElement.lang = lang;
+      document.title = t('pageTitle');
+      $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+      $$('[data-mlabel]').forEach(el => { el.textContent = monthLabel(el.dataset.mlabel); });
+      $('#annotA').textContent = t('annotA');
+      $('#baseLbl').textContent = t('baseline');
+      $$('.lang-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+      $('#profileNote').textContent = t('profNote_' + profile);
+      applyTheme();
+    }
+
+    function setLang(next) {
+      if (next === lang) return;
+      lang = next;
+      applyStatic();
+      syncShell(current);
+      renderZones();
+      renderFields();
+      updateReviewUI(false);
+      renderStepCrumb();
+      lucide.createIcons();
+      positionHighlights();
+    }
+
+    $$('.lang-btn').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+    // ---------- Shared shell ----------
+    const SCREENS = ['upload', 'review', 'report', 'sdg'];
+    let current = 'upload';
+
+    function renderStepCrumb() {
+      $('#crumb').textContent = t('crumb_' + current);
+      $('#stepLabel').textContent = t('stepOf', SCREENS.indexOf(current) + 1);
+      $('#profileChip').innerHTML = `<i data-lucide="factory" class="w-3 h-3"></i>${t('profileChip_' + profile)}`;
+      $('#demoLabel').textContent = demoOn ? t('btnDemoClear') : t('btnDemoLoad');
+    }
+
+    function syncShell(id) {
+      const cur = SCREENS.indexOf(id);
+      $('#stepFill').style.width = `${((cur + 1) / SCREENS.length) * 100}%`;
+      $$('.nav-item').forEach(btn => {
+        const idx = SCREENS.indexOf(btn.dataset.step);
+        if (idx === cur) btn.setAttribute('aria-current', 'step'); else btn.removeAttribute('aria-current');
+        btn.classList.toggle('done', idx < cur);
+      });
+      $$('.step-label').forEach(l => {
+        const idx = SCREENS.indexOf(l.dataset.step);
+        l.classList.toggle('text-ink', idx === cur);
+        l.classList.toggle('font-medium', idx === cur);
+        l.classList.toggle('text-muted', idx !== cur);
+      });
+      renderStepCrumb();
+    }
+
+    function showScreen(id) {
+      if (!SCREENS.includes(id)) return;
+      closeSidebar();
+      if (id === current) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      const from = $('#' + current);
+      const to = $('#' + id);
+      from.classList.add('leaving');
+      from.classList.remove('active');
+      setTimeout(() => {
+        $$('.screen').forEach(s => { s.classList.remove('leaving'); s.classList.toggle('active', s.id === current); });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        lucide.createIcons();
+        positionHighlights();
+      }, 160);
+      current = id;
+      syncShell(id);
+      history.replaceState(null, '', '#' + id);
+    }
+
+    $$('.nav-item').forEach(btn => btn.addEventListener('click', () => showScreen(btn.dataset.step)));
+    // Delegated, so buttons whose data-go is set later (the Run checks CTA) work too.
+    document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled && b.dataset.go) showScreen(b.dataset.go); });
+
+    const sidebar = $('#sidebar');
+    const scrim = $('#scrim');
+    function openSidebar() { sidebar.classList.remove('-translate-x-full'); scrim.classList.remove('hidden'); }
+    function closeSidebar() { sidebar.classList.add('-translate-x-full'); scrim.classList.add('hidden'); }
+    $('#menuBtn').addEventListener('click', openSidebar);
+    scrim.addEventListener('click', closeSidebar);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeOverlays(); closeSidebar(); return; }
+      if (e.target.matches('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+      const map = { '1': 'upload', '2': 'review', '3': 'report', '4': 'sdg' };
+      if (map[e.key]) showScreen(map[e.key]);
+    });
+
+    // ---------- Tooltip (data-tip = template key, data-args = a|b|c) ----------
+    const tip = $('#tip');
+    document.addEventListener('mouseover', e => {
+      const el = e.target.closest('[data-tip]');
+      if (!el) { tip.classList.remove('show'); return; }
+      const [a, ...rest] = el.dataset.args.split('|');
+      const title = (el.dataset.tip === 'tipBar' || el.dataset.tip === 'tipNode' || el.dataset.tip === 'tipSeg' || el.dataset.tip === 'tipUnits' || el.dataset.tip === 'tipGen')
+        ? monthLabel(a) : '';
+      const body = t(el.dataset.tip, ...[a, ...rest]);
+      $('#tipTitle').textContent = title;
+      $('#tipBody').innerHTML = body.split('|').map(line => `<span class="block">${line}</span>`).join('');
+      tip.classList.add('show');
+      tip.style.left = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 12) + 'px';
+      tip.style.top = Math.min(e.clientY + 14, window.innerHeight - tip.offsetHeight - 12) + 'px';
+    });
+    document.addEventListener('mousemove', e => {
+      if (!tip.classList.contains('show')) return;
+      tip.style.left = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 12) + 'px';
+      tip.style.top = Math.min(e.clientY + 14, window.innerHeight - tip.offsetHeight - 12) + 'px';
+    });
+
+    // ---------- Screen 1: profiles, zones, files ----------
+    const PROFILES = {
+      mill: {
+        files: {
+          bills: [['Oct_2026_33kV_Bill_Redacted.pdf', 'PDF'], ['Sep_2026_Bill.pdf', 'PDF'], ['Aug_2026_Bill.pdf', 'PDF']],
+          gen: [['Diesel_Gen_Log_Q3.xlsx', 'XLSX']],
+          prod: [['Production_Units_Oct2026.csv', 'CSV']]
+        }
+      },
+      lt: {
+        files: {
+          bills: [['Oct_2026_LT-C_Bill_Redacted.pdf', 'PDF'], ['Sep_2026_LT-C_Bill.pdf', 'PDF']],
+          gen: [['Workshop_Gen_Log_Q3.csv', 'CSV']],
+          prod: [['Workshop_Output_Oct2026.csv', 'CSV']]
+        }
+      }
+    };
+    const ZONES = {
+      bills: { icon: 'zap', accent: 'bg-mint text-brand' },
+      gen: { icon: 'fuel', accent: 'bg-amber-50 text-warn' },
+      prod: { icon: 'factory', accent: 'bg-slate-100 text-slate-600' }
+    };
+
+    // Preview rows: cells starting with "@" are dictionary keys (so they translate); others are literal sample values.
+    const PREVIEWS = {
+      'Diesel_Gen_Log_Q3.xlsx': { head: ['pv_date', 'pv_fuel', 'pv_hours', 'pv_note'], rows: [['@pv_d1', '1,420', '96', '@pv_grid'], ['@pv_d2', '1,310', '88', '@pv_maint'], ['@pv_d3', '1,470', '99', '@pv_load']] },
+      'Workshop_Gen_Log_Q3.csv': { head: ['pv_date', 'pv_fuel', 'pv_hours', 'pv_note'], rows: [['@pv_e1', '210', '14', '@pv_grid'], ['@pv_e2', '180', '12', '@pv_routine'], ['@pv_e3', '196', '13', '@pv_grid']] },
+      'Production_Units_Oct2026.csv': { head: ['pv_week', 'pv_units', 'pv_shifts', 'pv_line'], rows: [['@pv_w1', '24,100', '6', 'Line A'], ['@pv_w2', '25,300', '6', 'Line A'], ['@pv_w3', '25,800', '6', 'Line B']] },
+      'Workshop_Output_Oct2026.csv': { head: ['pv_week', 'pv_units', 'pv_shifts', 'pv_line'], rows: [['@pv_w1', '3,200', '2', 'Line 1'], ['@pv_w2', '3,450', '2', 'Line 1'], ['@pv_w3', '3,380', '2', 'Line 2']] }
+    };
+    const GENERIC = { head: ['pv_row', 'pv_field', 'pv_value', 'pv_status'], rows: [['1', '@pv_sfield', '@pv_sample', '@pv_notparsed'], ['2', '@pv_sfield', '@pv_sample', '@pv_notparsed'], ['3', '@pv_sfield', '@pv_sample', '@pv_notparsed']] };
+    const cell = c => (typeof c === 'string' && c.startsWith('@')) ? t(c.slice(1)) : c;
+
+    const typeChip = ty => ty === 'PDF' ? 'bg-red-50 text-red-700 border-red-100' : ty === 'XLSX' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-slate-100 text-slate-700 border-slate-200';
+
+    let profile = 'mill';
+    let demoOn = true;
+    let uploadState = {};
+    let uploadRun = 0;
+
+    function renderZones() {
+      const set = PROFILES[profile].files;
+      $('#zones').innerHTML = ['bills', 'gen', 'prod'].map(key => {
+        const z = ZONES[key];
+        const files = demoOn ? set[key] : [];
+        const rows = files.length ? files.map(([name, ty]) => {
+          const st = uploadState[name] || 'staged';
+          const statusHTML = st === 'queued'
+            ? `<span class="chip chip-mint">${t('st_queued')}</span>`
+            : st === 'uploading'
+              ? `<span class="chip chip-warn">${t('st_uploading')}</span>`
+              : `<span class="chip chip-slate">${t('st_staged')}</span>`;
+          return `
+            <button class="file-row w-full text-left rounded-lg border border-line bg-white hover:bg-slate-50 px-3 py-2.5 transition" data-file="${name}">
+              <div class="flex items-center gap-2.5">
+                <span class="chip ${typeChip(ty)} mono !h-5 !text-[10.5px]">${ty}</span>
+                <span class="mono text-[12px] text-ink truncate flex-1">${name}</span>
+                <i data-lucide="eye" class="w-3.5 h-3.5 text-muted"></i>
+              </div>
+              <div class="flex items-center justify-between mt-2 gap-2">
+                <div class="bar flex-1 ${st === 'uploading' ? '' : 'opacity-0'}"><span data-bar="${name}" style="width:${st === 'queued' ? 100 : 0}%"></span></div>
+                ${statusHTML}
+              </div>
+            </button>`;
+        }).join('') : `<div class="rounded-lg border border-dashed border-slate-200 py-8 text-center text-[12.5px] text-muted">${t('noFiles')}</div>`;
+
+        return `
+          <div class="surface p-5 flex flex-col">
+            <div class="flex items-start gap-3 mb-4">
+              <span class="w-9 h-9 rounded-lg ${z.accent} grid place-items-center shrink-0"><i data-lucide="${z.icon}" class="w-4 h-4"></i></span>
+              <div>
+                <p class="text-[14px] font-semibold text-ink">${t('z' + key.charAt(0).toUpperCase() + key.slice(1) + '_t')}</p>
+                <p class="text-[12px] text-muted mt-0.5">${t('z' + key.charAt(0).toUpperCase() + key.slice(1) + '_s')}</p>
+              </div>
+            </div>
+            <div class="dropzone p-3 mb-3 text-center text-[12px] text-muted cursor-pointer" role="button" tabindex="0" data-drop="${key}">
+              <i data-lucide="upload-cloud" class="w-4 h-4 mx-auto mb-1 text-slate-400"></i>
+              ${t('dropHint')}
+            </div>
+            <div class="space-y-2 flex-1">${rows}</div>
+          </div>`;
+      }).join('');
+
+      renderStepCrumb();
+      lucide.createIcons();
+      $$('.file-row').forEach(r => r.addEventListener('click', () => openPreview(r.dataset.file)));
+      $$('[data-drop]').forEach(zn => {
+        zn.addEventListener('dragover', e => { e.preventDefault(); zn.classList.add('is-over'); });
+        zn.addEventListener('dragleave', () => zn.classList.remove('is-over'));
+        zn.addEventListener('click', () => toast(t('dropDemo')));
+        zn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toast(t('dropDemo')); } });
+        zn.addEventListener('drop', e => { e.preventDefault(); zn.classList.remove('is-over'); toast(t('dropDemo')); });
+      });
+    }
+
+    $$('[role="radio"][data-scenario]').forEach(btn => btn.addEventListener('click', () => {
+      profile = btn.dataset.scenario;
+      uploadRun++;
+      uploadState = {};
+      $$('[role="radio"][data-scenario]').forEach(b => b.setAttribute('aria-checked', String(b === btn)));
+      $('#profileNote').textContent = t('profNote_' + profile);
+      renderZones();
+    }));
+
+    $('#demoToggle').addEventListener('click', () => { demoOn = !demoOn; uploadRun++; uploadState = {}; renderZones(); });
+
+    $('#simUpload').addEventListener('click', () => {
+      const names = Object.values(PROFILES[profile].files).flat().map(f => f[0]);
+      if (!demoOn || !names.length) { toast(t('loadFirst')); return; }
+      const run = ++uploadRun;
+      names.forEach((n, i) => {
+        uploadState[n] = 'uploading';
+        setTimeout(() => {
+          let p = 0;
+          const iv = setInterval(() => {
+            if (run !== uploadRun) { clearInterval(iv); return; }
+            p += 6;
+            const bar = document.querySelector(`[data-bar="${CSS.escape(n)}"]`);
+            if (bar) bar.style.width = Math.min(p, 100) + '%';
+            if (p >= 100) { clearInterval(iv); uploadState[n] = 'queued'; renderZones(); }
+          }, 60);
+        }, i * 180);
+      });
+      renderZones();
+    });
+
+    function openPreview(name) {
+      const data = PREVIEWS[name] || GENERIC;
+      $('#previewTitle').textContent = name;
+      $('#previewHead').innerHTML = '<tr>' + data.head.map(h => `<th class="px-3 py-2 font-medium">${t(h)}</th>`).join('') + '</tr>';
+      $('#previewBody').innerHTML = data.rows.map(r => '<tr class="border-t border-line">' + r.map(c => `<td class="px-3 py-2.5">${cell(c)}</td>`).join('') + '</tr>').join('');
+      openOverlay($('#previewOverlay'));
+    }
+
+    // ---------- Screen 2: review ----------
+    const FIELDS = [
+      { key: 'pf',   hl: 'pf',   value: '0.90',   conf: 97 },
+      { key: 'peak', hl: 'peak', value: '10,000', conf: 93 },
+      { key: 'off',  hl: 'off',  value: '73,300', conf: 84 },
+      { key: 'load', hl: 'load', value: '150',    conf: 96 }
+    ];
+    const reviewState = {};
+    let corrections = 0;
+    FIELDS.forEach(f => reviewState[f.key] = { status: 'pending', original: f.value.replace(/\s/g, ''), current: f.value, loggedCorrection: false });
+
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const chipHTML = st => st === 'approved' ? `<span class="chip chip-mint"><i data-lucide="check" class="w-3 h-3"></i>${t('s_approved')}</span>`
+      : st === 'corrected' ? `<span class="chip chip-warn"><i data-lucide="pencil" class="w-3 h-3"></i>${t('s_corrected')}</span>`
+      : `<span class="chip chip-slate">${t('s_pending')}</span>`;
+    function syncRow(key) {
+      const row = $(`.field[data-hl="${key}"]`); if (!row) return;
+      const st = reviewState[key].status;
+      $('[data-chip]', row).innerHTML = chipHTML(st);
+      const b = $('[data-approve]', row);
+      b.className = `btn ${st === 'approved' ? 'btn-primary' : 'btn-secondary'} !h-8 !px-2.5 !text-[12.5px]`;
+      b.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i>${st === 'approved' ? t('btnApproved') : t('btnApprove')}`;
+      lucide.createIcons();
+    }
+    function renderFields() {
+      $('#fields').innerHTML = FIELDS.map(f => {
+        const s = reviewState[f.key];
+        const st = s.status;
+        const chip = chipHTML(st);
+        const low = f.conf < 90 ? `<span class="chip chip-warn">${t('lowConf')}</span>` : '';
+        return `
+          <div class="field surface surface-hover p-4" data-hl="${f.hl}">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <label for="in-${f.key}" class="text-[13.5px] font-medium text-ink">${t('f_' + f.key)}</label>
+                <p class="text-[11.5px] text-muted mt-0.5">${t('l_' + f.key)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap justify-end">${low}<span class="contents" data-chip>${chip}</span></div>
+            </div>
+            <div class="mt-3">
+              <input id="in-${f.key}" data-key="${f.key}" value="${esc(s.current)}" class="mono w-full h-9 rounded-lg border border-line bg-white px-3 text-[13.5px] text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+            </div>
+            <div class="flex items-center justify-between gap-3 mt-3 flex-wrap">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-[11.5px] text-muted whitespace-nowrap">${t('sConf')}</span>
+                <div class="bar w-20 ${f.conf < 90 ? 'warn' : ''}"><span style="width:${f.conf}%"></span></div>
+                <span class="mono text-[11.5px] text-muted">${f.conf}%</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button class="btn btn-secondary !h-8 !px-2.5 !text-[12.5px]" data-correct="${f.key}"><i data-lucide="pencil" class="w-3.5 h-3.5"></i>${t('btnCorrect')}</button>
+                <button class="btn ${st === 'approved' ? 'btn-primary' : 'btn-secondary'} !h-8 !px-2.5 !text-[12.5px]" data-approve="${f.key}"><i data-lucide="check" class="w-3.5 h-3.5"></i>${st === 'approved' ? t('btnApproved') : t('btnApprove')}</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      $$('[data-approve]').forEach(b => b.addEventListener('click', () => {
+        const s = reviewState[b.dataset.approve];
+        s.status = s.status === 'approved' ? 'pending' : 'approved';
+        renderFields();
+        updateReviewUI(false);
+      }));
+      $$('[data-correct]').forEach(b => b.addEventListener('click', () => {
+        const input = $('#in-' + b.dataset.correct);
+        input.focus(); input.select();
+      }));
+      $$('#fields input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const s = reviewState[inp.dataset.key];
+          s.current = inp.value;
+          const changed = inp.value.trim() !== s.original;
+          if (changed && s.status !== 'corrected') {
+            if (!s.loggedCorrection) { corrections += 1; s.loggedCorrection = true; }
+            s.status = 'corrected';
+          } else if (!changed && s.status === 'corrected') {
+            s.status = 'pending';
+          }
+          syncRow(inp.dataset.key);
+          updateReviewUI(false);
+        });
+      });
+      bindHighlights();
+      lucide.createIcons();
+    }
+
+    function updateReviewUI(rerender = true) {
+      const reviewed = FIELDS.filter(f => ['approved', 'corrected'].includes(reviewState[f.key].status)).length;
+      $('#confirmCount').textContent = t('reviewedCount', reviewed);
+      $('#progressBar').style.width = `${(reviewed / 4) * 100}%`;
+      $('#telemetry').innerHTML = `<i data-lucide="activity" class="w-3.5 h-3.5"></i>${t('telemetry', corrections)}`;
+      const cta = $('#runChecks');
+      const ready = reviewed === 4;
+      cta.disabled = !ready;
+      cta.innerHTML = ready
+        ? `<i data-lucide="play" class="w-4 h-4"></i>${t('runChecks')}`
+        : `<i data-lucide="lock" class="w-4 h-4"></i>${t('runChecks')}`;
+      cta.dataset.go = ready ? 'report' : '';
+      if (rerender) renderFields();
+      lucide.createIcons();
+    }
+
+    $('#approveAll').addEventListener('click', () => {
+      FIELDS.forEach(f => { if (reviewState[f.key].status === 'pending') reviewState[f.key].status = 'approved'; });
+      renderFields();
+      updateReviewUI(false);
+    });
+
+    function bindHighlights() {
+      $$('.field').forEach(row => {
+        const key = row.dataset.hl;
+        row.addEventListener('mouseenter', () => $$('.bbox').forEach(b => b.classList.toggle('is-active', b.dataset.target === key)));
+        row.addEventListener('mouseleave', () => $$('.bbox').forEach(b => b.classList.remove('is-active')));
+      });
+    }
+    $('#resetHL').addEventListener('click', () => $$('.bbox').forEach(b => b.classList.remove('is-active')));
+
+    // Highlight boxes are anchored to the bill's table rows, not fixed pixel positions.
+    // Layout offsets are unaffected by the zoom transform, so zoom needs no re-measure.
+    function offsetWithin(el, ancestor) {
+      let x = 0, y = 0;
+      while (el && el !== ancestor) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+      return { x, y };
+    }
+    function positionHighlights() {
+      // Skip while the review screen is hidden (hidden elements measure as zero).
+      if (current !== 'review') return;
+      $$('.bbox').forEach(box => {
+        const row = $(`#billPage tr[data-row="${box.dataset.target}"]`);
+        if (!row) return;
+        const pos = offsetWithin(row, billPage);
+        box.style.left = pos.x + 'px';
+        box.style.top = pos.y + 'px';
+        box.style.width = row.offsetWidth + 'px';
+        box.style.height = row.offsetHeight + 'px';
+      });
+    }
+    window.addEventListener('resize', positionHighlights);
+    if (document.fonts) document.fonts.ready.then(positionHighlights);
+
+    let zoom = 100;
+    const billPage = $('#billPage');
+    function applyZoom() {
+      billPage.style.transform = `scale(${zoom / 100})`;
+      const sz = $('#billSizer'); sz.style.width = `${480 * zoom / 100}px`; sz.style.height = `${640 * zoom / 100}px`;
+      $('#zoomLabel').textContent = `${zoom}%`;
+    }
+    $('#zoomIn').addEventListener('click', () => { zoom = Math.min(zoom + 10, 150); applyZoom(); });
+    $('#zoomOut').addEventListener('click', () => { zoom = Math.max(zoom - 10, 70); applyZoom(); });
+
+    // ---------- Overlays and notifications ----------
+    function openOverlay(el) { el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); }
+    function closeOverlay(el) { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
+    function closeOverlays() { $$('.overlay').forEach(closeOverlay); }
+    $$('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeOverlay(o); }));
+    $('#openBrief').addEventListener('click', () => openOverlay($('#briefOverlay')));
+
+    let toastTimer;
+    function toast(msg) {
+      $('#toastText').textContent = msg;
+      const el = $('#toast');
+      el.classList.remove('hide');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hide'), 2600);
+    }
+
+    $('#copyBrief').addEventListener('click', async () => {
+      // Copies the same sample brief in the active language.
+      const lines = lang === 'bn' ? [
+        'WattBack · নিরীক্ষকের কাছে সুপারিশ সারসংক্ষেপ (নমুনা তথ্য, যাচাই করা হয়নি)',
+        'কারখানার ধরন: 33 kV শিল্প মিল (নমুনা)',
+        'বিলের সময়কাল: আগস্ট – অক্টোবর 2026 (নমুনা)',
+        'মুছে ফেলা নথির আইডি: DOC-BILL-OCT26-01, DOC-GEN-Q3-01, DOC-PROD-OCT26-01',
+        'BERC নিয়মের সংস্করণ: জুন 2026 আদেশ · দ্বিতীয় সূত্র / যাচাই প্রয়োজন',
+        'চিহ্নিত ফলাফল:',
+        '  - পাওয়ার ফ্যাক্টর সারচার্জ (PF 0.90): সম্ভাব্য এড়ানোযোগ্য, ৳37,500 / মাস (নমুনা)',
+        '  - পিক আওয়ারে লোড বেশি: যাচাই প্রয়োজন, ~৳44,600 / মাস (নমুনা)',
+        '  - জেনারেটরের জ্বালানি দক্ষতায় পতন: ধরন-চিহ্নিতকরণ, টাকার পরিমাণ নেই',
+        'প্রকৌশলী / সনদপ্রাপ্ত নিরীক্ষকের স্বাক্ষর: বাকি',
+        'WattBack একটি স্ক্রিনিং টুল, সনদপ্রাপ্ত জ্বালানি নিরীক্ষা নয়। এটি সাশ্রয়ের নিশ্চয়তা দেয় না।'
+      ] : [
+        'WattBack · Auditor referral summary (SAMPLE DATA, NOT VERIFIED)',
+        'Factory category: 33 kV industrial mill (sample)',
+        'Billing period: Aug – Oct 2026 (sample)',
+        'Redacted document IDs: DOC-BILL-OCT26-01, DOC-GEN-Q3-01, DOC-PROD-OCT26-01',
+        'BERC rule version tag: June 2026 order · Secondary / verify',
+        'Findings:',
+        '  - Power factor surcharge (PF 0.90): possibly avoidable, ৳37,500 / month (sample)',
+        '  - Peak-hour load concentration: needs verification, ~৳44,600 / month (sample)',
+        '  - Generator fuel efficiency drift: pattern flag, no taka figure',
+        'Engineer / certified auditor sign-off: pending',
+        'WattBack is a screening tool, not a certified energy audit. It does not guarantee savings.'
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        toast(t('toastCopied'));
+      } catch (err) {
+        toast(t('toastCopyFail'));
+      }
+    });
+
+    // ---------- Theme (light by default; dark is a toggle) ----------
+    // The choice is kept in memory only. The prototype does not use browser storage.
+    let dark = false;
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', dark);
+      if (window.setStars) setStars(dark);
+      if (window.setField) setField(dark);
+      const btn = $('#themeBtn');
+      const label = t(dark ? 'themeToLight' : 'themeToDark');
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      btn.setAttribute('aria-pressed', String(dark));
+      $('.theme-icon-moon', btn).classList.toggle('hidden', dark);
+      $('.theme-icon-sun', btn).classList.toggle('hidden', !dark);
+    }
+    $('#themeBtn').addEventListener('click', () => { dark = !dark; applyTheme(); });
+
+    // ---------- Shell helpers ----------
+    // The sample bar wraps on narrow screens, so the sticky offsets follow its real height.
+    const sampleBar = $('#sampleBar');
+    const syncBar = () => document.documentElement.style.setProperty('--bar-h', sampleBar.offsetHeight + 'px');
+    if (window.ResizeObserver) new ResizeObserver(syncBar).observe(sampleBar); else window.addEventListener('resize', syncBar);
+    syncBar();
+    // Dropping a file outside a dropzone would make the browser navigate away from the app.
+    ['dragover', 'drop'].forEach(ev => window.addEventListener(ev, e => e.preventDefault()));
+    // ---------- Night sky (dark theme): twinkling stars; constellations light up and trace in at random ----------
+    (() => {
+      const cv = $('#stars'), cx = cv.getContext('2d');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const SHAPES = [
+        { a: [.14, .08, .24], p: [[0,.06],[.18,0],[.34,.08],[.5,.04],[.62,.2],[.5,.38],[.34,.3]], e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,2]] },
+        { a: [.58, .05, .20], p: [[0,.12],[.22,0],[.45,.14],[.68,.02],[.9,.16]], e: [[0,1],[1,2],[2,3],[3,4]] },
+        { a: [.40, .28, .16], p: [[.3,0],[.28,.5],[.3,1],[0,.38],[.62,.36]], e: [[0,1],[1,2],[3,4]] },
+        { a: [.16, .40, .22], p: [[0,.3],[.2,.1],[.42,.2],[.5,.5],[.3,.7],[.12,.62]], e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]] },
+        { a: [.30, .52, .20], p: [[0,0],[.25,.12],[.5,.05],[.75,.2],[1,.1]], e: [[0,1],[1,2],[2,3],[3,4]] },
+        { a: [.80, .12, .16], p: [[.5,0],[.5,.38],[.5,1],[.1,.38],[.9,.38]], e: [[0,1],[1,2],[3,1],[1,4]] },
+        { a: [.30, .07, .15], p: [[0,0],[.12,.1],[.2,.25],[.28,.42],[.4,.55],[.55,.6],[.7,.52],[.78,.4]], e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]] },
+        { a: [.64, .36, .14], p: [[0,.2],[.1,.05],[.25,0],[.35,.12],[.32,.28],[.18,.34],[.6,.2],[.8,.3]], e: [[0,1],[1,2],[2,3],[3,4],[4,5],[3,6],[6,7]] },
+        { a: [.54, .52, .12], p: [[.2,0],[.5,.1],[.35,.4],[.05,.3],[.25,.8]], e: [[0,1],[1,2],[2,3],[3,0],[2,4]] },
+        { a: [.22, .60, .12], p: [[0,.2],[.15,0],[.3,.15],[.2,.35],[.4,.4],[.1,.55]], e: [[0,1],[1,2],[2,3],[3,0],[3,4],[3,5]] },
+        { a: [.88, .02, .10], p: [[0,0],[.15,.1],[.3,.05],[.42,.18],[.6,.12],[.7,.3],[.55,.4]], e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]] }
+      ];
+      let W = 0, H = 0, stars = [], cons = [], mx = -1e4, my = -1e4, raf = 0, on = false, seed = 7, dust = null, shoots = [], nextShoot = 0, lastS = 0;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      function build() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        seed = 7;
+        dust = document.createElement('canvas'); dust.width = W * dpr; dust.height = H * dpr;
+        { const d = dust.getContext('2d'); d.setTransform(dpr, 0, 0, dpr, 0, 0);   // cached far sky: milky-way haze + fine dust
+          for (let i = 0; i < 14; i++) { const u = i / 13, x = W * (.95 - .7 * u), y = H * (-.05 + .85 * u), r = 130 + rnd() * 110, g = d.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(150,175,235,.07)'); g.addColorStop(1, 'rgba(150,175,235,0)'); d.fillStyle = g; d.fillRect(x - r, y - r, 2 * r, 2 * r); }
+          d.fillStyle = '#CFE0FF';
+          for (let i = 0; i < 650; i++) { const u = rnd(), n = (rnd() + rnd() + rnd() - 1.5) * 220; d.globalAlpha = .12 + rnd() * .3; d.fillRect(W * (.95 - .7 * u) + n * .8, H * (-.05 + .85 * u) + n * .6, .8, .8); } }
+        const n = Math.max(70, Math.min(190, Math.round(W * H / 9500)));
+        stars = Array.from({ length: n }, () => ({ x: rnd() * W, y: rnd() * H, r: .4 + rnd() * 1.1, b: .35 + rnd() * .5, s: .6 + rnd() * 1.6, ph: rnd() * 6.28, g: 0 }));
+        const k = Math.max(W, 760);
+        cons = SHAPES.map(sh => {
+          const pts = sh.p.map(([px, py]) => ({ x: sh.a[0] * W + px * sh.a[2] * k, y: sh.a[1] * H + py * sh.a[2] * k, ph: rnd() * 6.28, g: 0 }));
+          const xs = pts.map(q => q.x), ys = pts.map(q => q.y);
+          return { pts, e: sh.e, act: 0, t0: -1, dur: 1, next: -1, box: [Math.min(...xs) - 90, Math.min(...ys) - 90, Math.max(...xs) + 90, Math.max(...ys) + 90] };
+        });
+      }
+      function frame(ts) {
+        const t = ts / 1000; cx.clearRect(0, 0, W, H);
+        if (dust) cx.drawImage(dust, 0, 0, W, H);
+        for (const s of stars) {
+          const tw = reduce ? 1 : .7 + .3 * Math.sin(t * s.s + s.ph);
+          cx.globalAlpha = Math.min(1, s.b * tw + s.g * .7); cx.fillStyle = '#EAF4FF';
+          cx.shadowColor = '#9fd3ff'; cx.shadowBlur = s.g > .05 ? 10 * s.g : 0;
+          cx.beginPath(); cx.arc(s.x, s.y, s.r + s.g * 1.6, 0, 6.283); cx.fill();
+        }
+        cx.shadowBlur = 0;
+        if (!reduce) {   // a few shooting stars, one every ~7-18 s, never more than two at once
+          const dt = Math.min(.05, (ts - lastS) / 1000 || .016); lastS = ts;
+          if (t > nextShoot && shoots.length < 2) {
+            const sg = Math.random() < .5 ? 1 : -1, th = .45 + Math.random() * .35, sp = 650 + Math.random() * 350;
+            shoots.push({ x: sg > 0 ? Math.random() * W * .7 : W * .3 + Math.random() * W * .7, y: Math.random() * H * .35, vx: Math.cos(th) * sp * sg, vy: Math.sin(th) * sp, age: 0, life: .9 + Math.random() * .6, len: 140 + Math.random() * 100 });
+            nextShoot = t + 7 + Math.random() * 11;
+          }
+          shoots = shoots.filter(o => (o.age += dt) < o.life);
+          for (const o of shoots) {
+            o.x += o.vx * dt; o.y += o.vy * dt;
+            const v = Math.hypot(o.vx, o.vy), a = Math.sin(Math.PI * o.age / o.life), tx = o.x - o.vx / v * o.len, ty = o.y - o.vy / v * o.len;
+            const g = cx.createLinearGradient(tx, ty, o.x, o.y); g.addColorStop(0, 'rgba(200,225,255,0)'); g.addColorStop(1, `rgba(255,255,255,${a})`);
+            cx.globalAlpha = 1; cx.strokeStyle = g; cx.lineWidth = 1.6; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(tx, ty); cx.lineTo(o.x, o.y); cx.stroke();
+            cx.globalAlpha = a; cx.fillStyle = '#fff'; cx.shadowColor = '#9fd3ff'; cx.shadowBlur = 10; cx.beginPath(); cx.arc(o.x, o.y, 1.8, 0, 6.283); cx.fill(); cx.shadowBlur = 0;
+          }
+        }
+        let lit3 = cons.filter(c => c.t0 >= 0 && t - c.t0 < c.dur).length;
+        for (const c of cons) {
+          if (c.next < 0) c.next = t + Math.random() * 12;
+          if (t > c.next && lit3 < 3) { c.t0 = t; c.dur = 14 + Math.random() * 8; c.next = t + c.dur + 6 + Math.random() * 16; lit3++; }
+          const u = (t - c.t0) / c.dur;
+          const k = c.t0 >= 0 && u >= 0 && u <= 1 ? Math.max(0, Math.min(1, u / .4, (1 - u) / .4)) : 0;
+          c.act = k * k * (3 - 2 * k);   // smoothstep: slow ease in and out
+          c.e.forEach(([i, j], ei) => {
+            const f = Math.max(0, Math.min(1, c.act * c.e.length - ei)), A = c.pts[i], B = c.pts[j];
+            cx.globalAlpha = .09; cx.strokeStyle = '#9CC7FF'; cx.lineWidth = 1;
+            cx.beginPath(); cx.moveTo(A.x, A.y); cx.lineTo(B.x, B.y); cx.stroke();
+            if (f > 0) {
+              cx.globalAlpha = .25 + .55 * f; cx.strokeStyle = '#BFE3FF'; cx.lineWidth = 1.3; cx.shadowColor = '#7cc4ff'; cx.shadowBlur = 8;
+              cx.beginPath(); cx.moveTo(A.x, A.y); cx.lineTo(A.x + (B.x - A.x) * f, A.y + (B.y - A.y) * f); cx.stroke(); cx.shadowBlur = 0;
+            }
+          });
+          for (const q of c.pts) {
+            const lit = Math.max(c.act, q.g), tw = reduce ? 1 : .75 + .25 * Math.sin(t * 1.3 + q.ph);
+            cx.globalAlpha = Math.min(1, .7 * tw + lit * .5); cx.fillStyle = '#fff'; cx.shadowColor = '#8ccbff'; cx.shadowBlur = 6 + 14 * lit;
+            cx.beginPath(); cx.arc(q.x, q.y, 1.7 + lit * 2.2, 0, 6.283); cx.fill(); cx.shadowBlur = 0;
+            if (lit > .35) {
+              const L = 7 + 10 * lit; cx.globalAlpha = (lit - .35) * .9; cx.strokeStyle = '#fff'; cx.lineWidth = 1;
+              cx.beginPath(); cx.moveTo(q.x - L, q.y); cx.lineTo(q.x + L, q.y); cx.moveTo(q.x, q.y - L); cx.lineTo(q.x, q.y + L); cx.stroke();
+            }
+          }
+        }
+        cx.globalAlpha = 1;
+        if (on && !reduce) raf = requestAnimationFrame(frame);
+      }
+      addEventListener('resize', () => { if (on) { build(); if (reduce) frame(0); } });
+      document.addEventListener('visibilitychange', () => { if (on && !document.hidden && !reduce) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } });
+      window.setStars = v => {
+        on = v; cancelAnimationFrame(raf); shoots = []; nextShoot = performance.now() / 1000 + 2 + Math.random() * 3; lastS = performance.now();
+        if (v) { build(); if (reduce) frame(0); else raf = requestAnimationFrame(frame); } else cx.clearRect(0, 0, W, H);
+      };
+    })();
+
+    // ---------- Light scene: two red-and-white turbines + kash meadow ----------
+    // The meadow is painted once into a cached image; only the turbines animate (about 30 fps).
+    (() => {
+      const cv = $('#field'), cx = cv.getContext('2d');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let W = 0, H = 0, GY = 0, tur = [], meadow = null, raf = 0, on = false, last = 0, seed = 11, rt = 0, night = false;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const DAY = { g: [['#98A474', .7], ['#B5AE7E', .8], ['#8A9868', .85]], ground: ['rgba(232,225,190,0)', 'rgba(228,220,184,.78)', 'rgba(208,198,156,.96)'], stalk: '#B9A98B', plA: 'rgba(246,240,224,.55)', plB: 'rgba(255,255,255,.95)', tower: ['#D3DEE3', '#FFFFFF', '#BFCCD3'], nac: '#F2F7F9', blade: '#FFFFFF', red: '#D6342B', edge: 'rgba(110,140,155,.4)', hub: '#fff', hubS: '#B9C8CF' };
+      const NIGHT = { g: [['#27474A', .9], ['#2E524F', .92], ['#1F3C40', .95]], ground: ['rgba(6,16,26,0)', 'rgba(5,14,22,.9)', 'rgba(3,9,15,.98)'], stalk: '#5A6B73', plA: 'rgba(150,175,210,.26)', plB: 'rgba(222,234,250,.85)', tower: ['#22344A', '#52688A', '#17263A'], nac: '#5C718C', blade: '#B4C3D8', red: '#BE3830', edge: 'rgba(8,18,32,.55)', hub: '#8FA3BE', hubS: '#33465F' };
+      const pal = () => night ? NIGHT : DAY;
+      function paintMeadow(dpr) {
+        meadow = document.createElement('canvas'); meadow.width = W * dpr; meadow.height = H * dpr;
+        const m = meadow.getContext('2d'); m.setTransform(dpr, 0, 0, dpr, 0, 0); m.lineCap = 'round';
+        const P = pal(), room = H - GY;
+        const gg = m.createLinearGradient(0, GY - 30, 0, H);
+        gg.addColorStop(0, P.ground[0]); gg.addColorStop(.35, P.ground[1]); gg.addColorStop(1, P.ground[2]);
+        m.fillStyle = gg; m.fillRect(0, GY - 30, W, H - GY + 30);
+        const grass = Array.from({ length: Math.round(W / 3.2) }, () => {
+          const y = GY + rnd() * room * .95, d = (y - GY) / room, len = 22 + rnd() * 34 + d * 26;
+          return { x: rnd() * W, y, len, c: Math.floor(rnd() * 3), b: (rnd() - .5) * len * .35 };
+        }).sort((u, v) => u.y - v.y);
+        for (let c = 0; c < 3; c++) {
+          m.strokeStyle = P.g[c][0]; m.globalAlpha = P.g[c][1]; m.lineWidth = 1.3; m.beginPath();
+          for (const g of grass) if (g.c === c) { m.moveTo(g.x, g.y); m.quadraticCurveTo(g.x + g.b * .25, g.y - g.len * .55, g.x + g.b, g.y - g.len * .95); }
+          m.stroke();
+        }
+        const kash = Array.from({ length: Math.round(W / 70) + 3 }, () => {
+          const y = GY + rnd() * room * .85, d = (y - GY) / room, len = 90 + rnd() * 70 + d * 40;
+          return { x: rnd() * W, y, len, b: (rnd() - .5) * len * .3 };
+        }).sort((u, v) => u.y - v.y);
+        for (const q of kash) {
+          const tx = q.x + q.b, ty = q.y - q.len * .96;
+          m.globalAlpha = .9; m.strokeStyle = P.stalk; m.lineWidth = 1.6;
+          m.beginPath(); m.moveTo(q.x, q.y); m.quadraticCurveTo(q.x + q.b * .2, q.y - q.len * .6, tx, ty); m.stroke();
+          const ang = -1.5708 + q.b / q.len * .9, PL = q.len * .38;
+          for (let i = -3; i <= 3; i++) {
+            const a = ang + i * .11, L = PL * (.85 + .15 * Math.cos(i * .5));
+            const ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L, px = tx + Math.cos(a + i * .05) * L * .55, py = ty + Math.sin(a + i * .05) * L * .55;
+            m.strokeStyle = P.plA; m.lineWidth = 5; m.beginPath(); m.moveTo(tx, ty); m.quadraticCurveTo(px, py, ex, ey); m.stroke();
+            m.strokeStyle = P.plB; m.lineWidth = 1.6; m.beginPath(); m.moveTo(tx, ty); m.quadraticCurveTo(px, py, ex, ey); m.stroke();
+          }
+        }
+      }
+      function build() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        seed = 11; GY = H - Math.max(70, H * .12);
+        tur = [[.9, 1, 10, .06]].map(([fx, sc, off, w]) => ({ x: fx * W, y: GY + off, h: Math.min(H * .52, 360) * sc, sc, w, ang: rnd() * 6.28 }));
+        paintMeadow(dpr);
+      }
+      function blade(L, hr, hw0, hw1) {
+        const P = pal();
+        const hw = r => hw0 + (hw1 - hw0) * ((r - hr) / (L - hr));
+        const seg = (f1, f2, col) => {
+          const r1 = hr + (L - hr) * f1, r2 = hr + (L - hr) * f2;
+          cx.fillStyle = col; cx.beginPath();
+          cx.moveTo(-hw(r1), -r1); cx.lineTo(-hw(r2), -r2); cx.lineTo(hw(r2), -r2); cx.lineTo(hw(r1), -r1); cx.closePath(); cx.fill();
+        };
+        seg(0, 1, P.blade); seg(.62, .76, P.red); seg(.88, 1, P.red);
+        cx.strokeStyle = P.edge; cx.lineWidth = .8; cx.beginPath();
+        cx.moveTo(-hw0, -hr); cx.lineTo(-hw1, -L); cx.lineTo(hw1, -L); cx.lineTo(hw0, -hr); cx.closePath(); cx.stroke();
+      }
+      function turbine(T, dt, t) {
+        const P = pal(), th = T.h, hx = T.x, hy = T.y - th;
+        if (!reduce) T.ang += T.w * dt;
+        cx.globalAlpha = .6 + .4 * T.sc;
+        const bw = th * .045, tw = th * .02;
+        const gr = cx.createLinearGradient(hx - bw, 0, hx + bw, 0);
+        gr.addColorStop(0, P.tower[0]); gr.addColorStop(.45, P.tower[1]); gr.addColorStop(1, P.tower[2]);
+        cx.fillStyle = gr; cx.beginPath(); cx.moveTo(hx - bw, T.y); cx.lineTo(hx - tw, hy); cx.lineTo(hx + tw, hy); cx.lineTo(hx + bw, T.y); cx.closePath(); cx.fill();
+        cx.fillStyle = P.nac; cx.beginPath(); cx.ellipse(hx + tw * .6, hy, th * .036, th * .02, 0, 0, 6.283); cx.fill();
+        const L = th * .46, hr = th * .014;
+        for (let k = 0; k < 3; k++) { cx.save(); cx.translate(hx, hy); cx.rotate(T.ang + k * 2.0944); blade(L, hr, th * .012, th * .0025); cx.restore(); }
+        cx.fillStyle = P.hub; cx.strokeStyle = P.hubS; cx.lineWidth = 1; cx.beginPath(); cx.arc(hx, hy, hr * 1.3, 0, 6.283); cx.fill(); cx.stroke();
+        cx.fillStyle = `rgba(255,60,50,${.35 + .65 * Math.max(0, Math.sin(t * 2.2 + T.x))})`;
+        cx.beginPath(); cx.arc(hx + tw * 1.4, hy - th * .022, Math.max(1.5, th * .006), 0, 6.283); cx.fill();
+        cx.globalAlpha = 1;
+      }
+      function draw(dt, t) {
+        cx.clearRect(0, 0, W, H);
+        for (const T of tur) turbine(T, dt, t);
+        cx.drawImage(meadow, 0, 0, W, H);
+      }
+      function frame(ts) {
+        if (on) raf = requestAnimationFrame(frame);
+        if (ts - last < 66) return;
+        const dt = Math.min(.1, (ts - last) / 1000); last = ts; draw(dt, ts / 1000);
+      }
+      addEventListener('resize', () => { if (!on) return; clearTimeout(rt); rt = setTimeout(() => { build(); if (reduce) draw(0, 0); }, 150); });
+      document.addEventListener('visibilitychange', () => { if (on && !document.hidden && !reduce) { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); } });
+      // Runs in both themes; the argument says whether it is night (changes the palette only).
+      window.setField = isNight => {
+        night = isNight; on = true; cancelAnimationFrame(raf);
+        build(); last = performance.now(); if (reduce) draw(0, 0); else raf = requestAnimationFrame(frame);
+      };
+    })();
+
+    // ---------- Init ----------
+    applyStatic();
+    renderZones();
+    renderFields();
+    updateReviewUI(false);
+    applyZoom();
+
+    const startHash = location.hash.replace('#', '');
+    const start = SCREENS.includes(startHash) ? startHash : 'upload';
+    $$('.screen').forEach(s => s.classList.toggle('active', s.id === start));
+    current = start;
+    syncShell(start);
+    lucide.createIcons();
+    positionHighlights();
+  </script>
+</body>
+</html>
