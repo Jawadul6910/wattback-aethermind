@@ -1,7 +1,7 @@
 # WattBack — Round 1 Technical & Business Proposal
 
 **Competition:** Aethermind 2026 · Track 2.5: Industry and Enterprise Automation · UN SDG Target 7.3  
-**Team:** Gigawatt · [REPLACE: Member 1] · [REPLACE: Member 2] · [REPLACE: Member 3] · [REPLACE: Member 4]  
+**Team:** Gigawatt · Syed Muhtasim Abrar Sahosh · Jawadul Karim Khan · Aritra Roy · Nishat Tasnim Diba  
 **Repository:** `github.com/Jawadul6910/wattback-aethermind` (Created Dec 4, 2026 · MIT License)  
 **Version:** Round 1 Submission, December 2026
 
