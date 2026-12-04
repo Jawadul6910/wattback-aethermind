@@ -400,6 +400,37 @@
     #scene { background: radial-gradient(ellipse 50% 38% at 86% 2%, rgba(255,248,226,.95), transparent 62%), linear-gradient(180deg, #CBE3F2 0%, #E2EEF5 46%, #F1F2EA 76%, #ECE4CC 100%); }
     #field { position: absolute; inset: 0; width: 100%; height: 100%; }
 
+    /* Dark mode: keep drop areas and file rows glassy, never white */
+    html.dark body .dropzone { background: var(--gin); border-color: rgba(150,200,255,.22); color: #94A3B8; }
+    html.dark body .dropzone:hover { background: rgba(255,255,255,.1); border-color: rgba(150,200,255,.38); }
+    html.dark body .dropzone.is-over { background: rgba(16,120,80,.25); border-color: #34D399; }
+    html.dark body .rounded-lg.border.bg-white:hover, html.dark body .file-row:hover { background-color: rgba(255,255,255,.1); }
+
+    /* Popups (file preview drawer, referral brief): solid panel, dimmed page behind */
+    html body .modal.bg-white, html body .drawer.bg-white { background-color: var(--gmodal); }
+    html.dark body .modal.bg-white, html.dark body .drawer.bg-white { background-color: #0A1628; border-color: rgba(150,200,255,.18); }
+    html.dark body .overlay { background: rgba(1,4,10,.78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    html.dark body .modal .bg-slate-50, html.dark body .drawer .bg-slate-50 { background-color: #12213A; }
+
+    /* Clickable step tabs in the top bar */
+    .step-label { border: 0; background: transparent; font: inherit; display: block; width: 100%; min-width: 0; text-align: left; padding: 5px 8px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+    .step-label:hover { background: rgba(7,90,120,.08); color: #0F172A; }
+    .step-label:focus-visible { outline: 2px solid #10B981; outline-offset: 1px; }
+    .step-label.font-medium { background: rgba(16,185,129,.12); }
+    html.dark .step-label:hover { background: rgba(255,255,255,.08); color: #F8FAFC; }
+    html.dark .step-label.font-medium { background: rgba(52,211,153,.14); }
+    @media (max-width: 639px) { .step-label { font-size: 11px; padding: 5px 4px; text-align: center; } }
+
+    /* Collapsible side panel (desktop) */
+    #mainWrap { transition: padding-left .3s ease-out; }
+    #collapseBtn .nav-icon-open, #collapseBtn svg.nav-icon-open { display: none; }
+    html.nav-collapsed #collapseBtn .nav-icon-open { display: block; }
+    html.nav-collapsed #collapseBtn .nav-icon-close { display: none; }
+    @media (min-width: 1024px) {
+      html.nav-collapsed #sidebar { transform: translateX(-100%) !important; box-shadow: none; }
+      html.nav-collapsed #mainWrap { padding-left: 0; }
+    }
+
     @media print {
       #scene { display: none !important; }
       .overlay { position: static !important; display: block !important; background: none !important; backdrop-filter: none !important; }
@@ -452,11 +483,15 @@
     <div id="scrim" class="fixed inset-0 z-30 bg-slate-900/40 hidden lg:hidden" style="top:var(--bar-h)"></div>
 
     <!-- ============ MAIN ============ -->
-    <div class="lg:pl-64 min-w-0">
+    <div id="mainWrap" class="lg:pl-64 min-w-0">
 
       <header class="glass-head border-b border-line sticky z-30" style="top:var(--bar-h)">
         <div class="h-14 px-4 md:px-8 flex items-center gap-3">
           <button id="menuBtn" class="icon-btn lg:hidden" data-i18n-aria="openNav" aria-label="Open navigation"><i data-lucide="menu" class="w-5 h-5"></i></button>
+          <button id="collapseBtn" class="icon-btn hidden lg:inline-flex" aria-label="Hide side panel" title="Hide side panel" aria-expanded="true">
+            <i data-lucide="panel-left-close" class="nav-icon-close w-5 h-5"></i>
+            <i data-lucide="panel-left-open" class="nav-icon-open w-5 h-5"></i>
+          </button>
           <div class="flex items-center gap-2 text-sm min-w-0">
             <span class="text-muted hidden sm:inline">WattBack</span>
             <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 hidden sm:inline"></i>
@@ -482,12 +517,12 @@
             <div class="stepper-seg flex-1"><span id="stepFill"></span></div>
             <span id="stepLabel" class="mono text-[11px] text-muted whitespace-nowrap"></span>
           </div>
-          <div class="hidden md:grid grid-cols-4 gap-2 mt-2 text-[12px]">
-            <span class="step-label text-muted" data-step="upload" data-i18n="stepLbl1"></span>
-            <span class="step-label text-muted" data-step="review" data-i18n="stepLbl2"></span>
-            <span class="step-label text-muted" data-step="report" data-i18n="stepLbl3"></span>
-            <span class="step-label text-muted" data-step="sdg" data-i18n="stepLbl4"></span>
-          </div>
+          <nav class="grid grid-cols-4 gap-1.5 mt-2 text-[12px]" aria-label="Steps">
+            <button type="button" class="step-label text-muted" data-step="upload" data-i18n="stepLbl1"></button>
+            <button type="button" class="step-label text-muted" data-step="review" data-i18n="stepLbl2"></button>
+            <button type="button" class="step-label text-muted" data-step="report" data-i18n="stepLbl3"></button>
+            <button type="button" class="step-label text-muted" data-step="sdg" data-i18n="stepLbl4"></button>
+          </nav>
         </div>
       </header>
 
@@ -1589,11 +1624,28 @@
     $('#menuBtn').addEventListener('click', openSidebar);
     scrim.addEventListener('click', closeSidebar);
 
+    // Top-bar step tabs navigate too
+    $$('.step-label').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.step)));
+
+    // Desktop: hide / show the side panel (remembered per browser)
+    const collapseBtn = $('#collapseBtn');
+    function setCollapsed(c) {
+      document.documentElement.classList.toggle('nav-collapsed', c);
+      const label = c ? 'Show side panel' : 'Hide side panel';
+      collapseBtn.setAttribute('aria-label', label); collapseBtn.title = label;
+      collapseBtn.setAttribute('aria-expanded', String(!c));
+      try { localStorage.setItem('wb-nav-collapsed', c ? '1' : '0'); } catch (e) {}
+      setTimeout(() => { try { positionHighlights(); } catch (e) {} }, 320);
+    }
+    collapseBtn.addEventListener('click', () => setCollapsed(!document.documentElement.classList.contains('nav-collapsed')));
+    try { if (localStorage.getItem('wb-nav-collapsed') === '1') setCollapsed(true); } catch (e) {}
+
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') { closeOverlays(); closeSidebar(); return; }
       if (e.target.matches('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
       const map = { '1': 'upload', '2': 'review', '3': 'report', '4': 'sdg' };
       if (map[e.key]) showScreen(map[e.key]);
+      if (e.key === '[') collapseBtn.click();
     });
 
     // ---------- Tooltip (data-tip = template key, data-args = a|b|c) ----------
@@ -2084,7 +2136,7 @@
       let W = 0, H = 0, GY = 0, tur = [], meadow = null, raf = 0, on = false, last = 0, seed = 11, rt = 0, night = false;
       const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const DAY = { g: [['#98A474', .7], ['#B5AE7E', .8], ['#8A9868', .85]], ground: ['rgba(232,225,190,0)', 'rgba(228,220,184,.78)', 'rgba(208,198,156,.96)'], stalk: '#B9A98B', plA: 'rgba(246,240,224,.55)', plB: 'rgba(255,255,255,.95)', tower: ['#D3DEE3', '#FFFFFF', '#BFCCD3'], nac: '#F2F7F9', blade: '#FFFFFF', red: '#D6342B', edge: 'rgba(110,140,155,.4)', hub: '#fff', hubS: '#B9C8CF' };
-      const NIGHT = { g: [['#27474A', .9], ['#2E524F', .92], ['#1F3C40', .95]], ground: ['rgba(6,16,26,0)', 'rgba(5,14,22,.9)', 'rgba(3,9,15,.98)'], stalk: '#5A6B73', plA: 'rgba(150,175,210,.26)', plB: 'rgba(222,234,250,.85)', tower: ['#22344A', '#52688A', '#17263A'], nac: '#5C718C', blade: '#B4C3D8', red: '#BE3830', edge: 'rgba(8,18,32,.55)', hub: '#8FA3BE', hubS: '#33465F' };
+      const NIGHT = { g: [['#27474A', .9], ['#2E524F', .92], ['#1F3C40', .95]], ground: ['rgba(6,16,26,0)', 'rgba(5,14,22,.9)', 'rgba(3,9,15,.98)'], stalk: '#3E4E57', plA: 'rgba(120,140,170,.12)', plB: 'rgba(160,178,200,.42)', tower: ['#22344A', '#52688A', '#17263A'], nac: '#5C718C', blade: '#B4C3D8', red: '#BE3830', edge: 'rgba(8,18,32,.55)', hub: '#8FA3BE', hubS: '#33465F' };
       const pal = () => night ? NIGHT : DAY;
       function paintMeadow(dpr) {
         meadow = document.createElement('canvas'); meadow.width = W * dpr; meadow.height = H * dpr;
@@ -2103,19 +2155,19 @@
           m.stroke();
         }
         const kash = Array.from({ length: Math.round(W / 70) + 3 }, () => {
-          const y = GY + rnd() * room * .85, d = (y - GY) / room, len = 90 + rnd() * 70 + d * 40;
+          const y = GY + rnd() * room * .85, d = (y - GY) / room, len = 55 + rnd() * 40 + d * 24;
           return { x: rnd() * W, y, len, b: (rnd() - .5) * len * .3 };
         }).sort((u, v) => u.y - v.y);
         for (const q of kash) {
           const tx = q.x + q.b, ty = q.y - q.len * .96;
-          m.globalAlpha = .9; m.strokeStyle = P.stalk; m.lineWidth = 1.6;
+          m.globalAlpha = night ? .7 : .9; m.strokeStyle = P.stalk; m.lineWidth = 1.2;
           m.beginPath(); m.moveTo(q.x, q.y); m.quadraticCurveTo(q.x + q.b * .2, q.y - q.len * .6, tx, ty); m.stroke();
-          const ang = -1.5708 + q.b / q.len * .9, PL = q.len * .38;
-          for (let i = -3; i <= 3; i++) {
-            const a = ang + i * .11, L = PL * (.85 + .15 * Math.cos(i * .5));
+          const ang = -1.5708 + q.b / q.len * .9, PL = q.len * (night ? .26 : .3);
+          for (let i = -2; i <= 2; i++) {
+            const a = ang + i * .12, L = PL * (.85 + .15 * Math.cos(i * .5));
             const ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L, px = tx + Math.cos(a + i * .05) * L * .55, py = ty + Math.sin(a + i * .05) * L * .55;
-            m.strokeStyle = P.plA; m.lineWidth = 5; m.beginPath(); m.moveTo(tx, ty); m.quadraticCurveTo(px, py, ex, ey); m.stroke();
-            m.strokeStyle = P.plB; m.lineWidth = 1.6; m.beginPath(); m.moveTo(tx, ty); m.quadraticCurveTo(px, py, ex, ey); m.stroke();
+            m.strokeStyle = P.plA; m.lineWidth = night ? 2.6 : 3.4; m.beginPath(); m.moveTo(tx, ty); m.quadraticCurveTo(px, py, ex, ey); m.stroke();
+            m.strokeStyle = P.plB; m.lineWidth = night ? 1 : 1.2; m.beginPath(); m.moveTo(tx, ty); m.quadraticCurveTo(px, py, ex, ey); m.stroke();
           }
         }
       }
