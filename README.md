@@ -1,4 +1,4 @@
-# ⚡ WattBack: Multimodal Factory Energy Intelligence
+[[# ⚡ WattBack: Multimodal Factory Energy Intelligence
 **Team Gigawatt** | **Aethermind 2026** | **Category 2.5: Industry & Enterprise Automation** | **UN SDG Target 7.3**
 
 ![Status: Round 1 Static Prototype](https://img.shields.io/badge/Status-Round_1_Static_Prototype-059669?style=flat-square)
@@ -62,3 +62,4 @@ You do not need to install any dependencies, `npm` packages, or backend servers 
 1. Clone the repository:
    ```bash
    git clone [https://github.com/Jawadul6910/wattback-aethermind.git](https://github.com/Jawadul6910/wattback-aethermind.git)
+](https://wattback-aethermind.vercel.app/)](https://wattback-aethermind.vercel.app/)
