@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WattBack · Evidence-Based Factory Energy Intelligence</title>
-  <meta name="description" content="WattBack: evidence-based factory energy intelligence. Static sample-data prototype for Aethermind 2026." />
+  <title>WattBack · AI-Driven Energy Intelligence &amp; Triage</title>
+  <meta name="description" content="WattBack: AI-driven energy intelligence and triage for factories. Static sample-data prototype by Team Gigawatt for Aethermind 2026." />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -431,6 +431,17 @@
       html.nav-collapsed #mainWrap { padding-left: 0; }
     }
 
+    /* Triage tabs for the three evidence types */
+    #docTabs [data-doc] { display: inline-flex; align-items: center; gap: .45rem; height: 2rem; padding: 0 .8rem; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: #2C4D5E; border: 1px solid var(--gedge); background: var(--gin); transition: background .25s ease, box-shadow .25s ease, color .2s ease; }
+    #docTabs [data-doc]:hover { background: rgba(255,255,255,.8); }
+    #docTabs [aria-selected="true"] { background: linear-gradient(180deg, #2FC48A, #12A06F); color: #fff; border-color: rgba(255,255,255,.55); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 4px 12px -4px rgba(14,154,102,.5); }
+    #docTabs .tabn { min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem; border-radius: 999px; background: rgba(7,59,76,.12); font-size: 11px; display: inline-grid; place-items: center; }
+    #docTabs [aria-selected="true"] .tabn { background: rgba(255,255,255,.28); }
+    html.dark #docTabs [data-doc] { color: #CDE9EE; }
+    html.dark #docTabs [data-doc]:hover { background: rgba(255,255,255,.12); }
+    html.dark #docTabs [aria-selected="true"] { color: #fff; }
+    html.dark #docTabs .tabn { background: rgba(255,255,255,.14); }
+
     @media print {
       #scene { display: none !important; }
       .overlay { position: static !important; display: block !important; background: none !important; backdrop-filter: none !important; }
@@ -543,6 +554,15 @@
           </div>
 
           <div class="mb-7">
+            <p class="eyebrow mb-3" data-i18n="archTitle"></p>
+            <div class="grid md:grid-cols-3 gap-3">
+              <div class="surface p-4 flex gap-3 items-start"><span class="w-9 h-9 rounded-lg bg-mint text-brand grid place-items-center shrink-0"><i data-lucide="scan-eye" class="w-4 h-4"></i></span><div><p class="text-[13.5px] font-semibold text-ink"><span class="mono text-muted">01 </span><span data-i18n="arch1T"></span></p><p class="text-[12.5px] text-muted mt-1 leading-relaxed" data-i18n="arch1B"></p></div></div>
+              <div class="surface p-4 flex gap-3 items-start"><span class="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 grid place-items-center shrink-0"><i data-lucide="calculator" class="w-4 h-4"></i></span><div><p class="text-[13.5px] font-semibold text-ink"><span class="mono text-muted">02 </span><span data-i18n="arch2T"></span></p><p class="text-[12.5px] text-muted mt-1 leading-relaxed" data-i18n="arch2B"></p></div></div>
+              <div class="surface p-4 flex gap-3 items-start"><span class="w-9 h-9 rounded-lg bg-amber-50 text-warn grid place-items-center shrink-0"><i data-lucide="user-check" class="w-4 h-4"></i></span><div><p class="text-[13.5px] font-semibold text-ink"><span class="mono text-muted">03 </span><span data-i18n="arch3T"></span></p><p class="text-[12.5px] text-muted mt-1 leading-relaxed" data-i18n="arch3B"></p></div></div>
+            </div>
+          </div>
+
+          <div class="mb-7">
             <p class="eyebrow mb-3" data-i18n="factoryProfile"></p>
             <div id="profiles" class="grid md:grid-cols-2 gap-3">
               <button role="radio" aria-checked="true" data-scenario="mill" class="profile-card surface text-left p-4 flex gap-4 items-start">
@@ -563,7 +583,7 @@
             <p id="profileNote" class="text-[12.5px] text-muted mt-3"></p>
           </div>
 
-          <div id="zones" class="grid md:grid-cols-3 gap-4"></div>
+          <div id="zones" class="grid md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
 
           <div class="mt-6 grid sm:grid-cols-3 gap-px bg-line rounded-xl overflow-hidden border border-line">
             <div class="bg-white p-4 flex items-start gap-3"><i data-lucide="key-round" class="w-4 h-4 text-brand mt-0.5 shrink-0"></i><div><p class="text-[13px] font-medium text-ink" data-i18n="trust1T"></p><p class="text-[12px] text-muted mt-0.5" data-i18n="trust1B"></p></div></div>
@@ -595,7 +615,7 @@
               <div class="h-12 px-3 border-b border-line flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                   <i data-lucide="file-text" class="w-4 h-4 text-muted shrink-0"></i>
-                  <span class="mono text-[12.5px] text-ink truncate">Oct_2026_33kV_Bill_Redacted.pdf</span>
+                  <span id="docName" class="mono text-[12.5px] text-ink truncate">Oct_2026_33kV_Bill_Redacted.pdf</span>
                   <span class="chip chip-slate" data-i18n="badgeSample"></span>
                 </div>
                 <div class="flex items-center gap-0.5">
@@ -606,8 +626,13 @@
                   <button id="resetHL" class="icon-btn" data-i18n-aria="clearHL" aria-label="Clear highlights"><i data-lucide="eraser" class="w-4 h-4"></i></button>
                 </div>
               </div>
+              <div id="docTabs" class="px-3 py-2 border-b border-line flex gap-1.5 flex-wrap" role="tablist">
+                <button type="button" role="tab" data-doc="bill" aria-selected="true"><i data-lucide="file-text" class="w-3.5 h-3.5"></i><span data-i18n="docBill"></span><span class="tabn mono"></span></button>
+                <button type="button" role="tab" data-doc="log" aria-selected="false"><i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i><span data-i18n="docLog"></span><span class="tabn mono"></span></button>
+                <button type="button" role="tab" data-doc="plate" aria-selected="false"><i data-lucide="tag" class="w-3.5 h-3.5"></i><span data-i18n="docPlate"></span><span class="tabn mono"></span></button>
+              </div>
               <div class="grid-bg bg-canvas h-[540px] overflow-auto p-6">
-                <div id="billSizer" class="mx-auto relative" style="width:480px;height:640px"><div id="billPage" data-paper class="absolute left-0 top-0 bg-white border border-line shadow-sm origin-top-left transition-transform duration-200" style="width:480px;height:640px;">
+                <div id="billSizer" class="mx-auto relative" style="width:480px;height:640px"><div id="billPage" data-doc="bill" data-paper class="doc-page absolute left-0 top-0 bg-white border border-line shadow-sm origin-top-left transition-transform duration-200" style="width:480px;height:640px;">
                   <div class="px-7 pt-6 text-[10px] text-slate-700">
                     <div class="flex justify-between items-start border-b border-slate-300 pb-2 gap-3">
                       <div>
@@ -649,7 +674,39 @@
                   <div class="bbox" data-target="pf"></div>
                   <div class="bbox" data-target="peak"></div>
                   <div class="bbox" data-target="off"></div>
-                </div></div>
+                </div>
+                <div id="logPage" data-doc="log" data-paper class="doc-page hidden absolute left-0 top-0 border border-line shadow-sm origin-top-left transition-transform duration-200" style="width:480px;height:640px;background:#FBF7EA">
+                  <div class="px-7 pt-6 text-slate-700" style="font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;font-size:13px">
+                    <div class="flex justify-between border-b-2 border-red-300 pb-2 text-[11px]"><span data-i18n="logTitle"></span><span data-i18n="logPhoto"></span></div>
+                    <div class="mt-5" style="line-height:30px">
+                      <p data-row="logdate" class="border-b border-sky-200">14 / 10 / 26 &nbsp;Wed</p>
+                      <p data-row="logevent" class="border-b border-sky-200">Capacitor relay tripped, PF low till 9 pm</p>
+                      <p class="border-b border-sky-200">Gen ON 6:10 pm to 9:40 pm, diesel 180 L</p>
+                      <p class="border-b border-sky-200">Line B motor hot, oil topped up</p>
+                      <p class="border-b border-sky-200">15 / 10 / 26 &nbsp;Thu, load normal</p>
+                      <p class="border-b border-sky-200">Fuel stock checked, 640 L left</p>
+                    </div>
+                    <p class="mt-6 text-[10px] text-slate-400" style="font-family:sans-serif" data-i18n="logNote"></p>
+                  </div>
+                  <div class="bbox" data-target="logdate"></div>
+                  <div class="bbox" data-target="logevent"></div>
+                </div>
+                <div id="platePage" data-doc="plate" data-paper class="doc-page hidden absolute left-0 top-0 border border-line shadow-sm origin-top-left transition-transform duration-200" style="width:480px;height:640px;background:#8E969B">
+                  <div class="absolute left-8 right-8 top-24 rounded-md border-4 border-slate-500 p-5 text-slate-800" style="background:linear-gradient(135deg,#D6DADD,#F0F2F3 50%,#BEC4C8);font-family:'DejaVu Sans Mono',monospace;font-size:12px">
+                    <p class="text-center font-bold tracking-widest text-[13px]" data-i18n="plateTitle"></p>
+                    <div class="mt-4 space-y-2.5">
+                      <div data-row="platekw" class="flex justify-between border-b border-slate-400/60 pb-1"><span>kW</span><span class="font-bold">45</span></div>
+                      <div data-row="plateyear" class="flex justify-between border-b border-slate-400/60 pb-1"><span>YEAR</span><span class="font-bold" style="opacity:.6;filter:blur(.4px)">2008</span></div>
+                      <div class="flex justify-between border-b border-slate-400/60 pb-1"><span>V / Hz</span><span>415 / 50</span></div>
+                      <div class="flex justify-between border-b border-slate-400/60 pb-1"><span>RPM</span><span>1470</span></div>
+                      <div class="flex justify-between border-b border-slate-400/60 pb-1"><span>IP / CLASS</span><span>IP54 / F</span></div>
+                    </div>
+                    <p class="mt-4 text-[10px] text-slate-500" style="font-family:sans-serif" data-i18n="plateNote"></p>
+                  </div>
+                  <div class="bbox" data-target="platekw"></div>
+                  <div class="bbox" data-target="plateyear"></div>
+                </div>
+                </div>
               </div>
               <div class="h-10 px-4 border-t border-line flex items-center text-[12px] text-muted" data-i18n="viewerHint"></div>
             </div>
@@ -660,6 +717,7 @@
                 <span id="confirmCount" class="mono text-[12px] text-muted"></span>
               </div>
               <div class="bar"><span id="progressBar"></span></div>
+              <p id="triageNote" class="text-[12px] text-muted"></p>
               <div id="fields" class="flex flex-col gap-3"></div>
               <div class="surface p-4 mt-1">
                 <button id="runChecks" disabled class="btn btn-primary w-full h-10"></button>
@@ -724,8 +782,8 @@
             </div>
             <div class="surface p-5 surface-hover">
               <p class="eyebrow" data-i18n="kpiOpen"></p>
-              <p class="text-[28px] font-semibold text-ink mt-2 tracking-tight">3 <span class="text-[13px] text-muted font-normal" data-i18n="toReview"></span></p>
-              <div class="flex gap-1.5 mt-2"><span class="chip chip-danger" data-i18n="chipHigh1"></span><span class="chip chip-warn" data-i18n="chipMed2"></span></div>
+              <p class="text-[28px] font-semibold text-ink mt-2 tracking-tight">5 <span class="text-[13px] text-muted font-normal" data-i18n="toReview"></span></p>
+              <div class="flex gap-1.5 mt-2"><span class="chip chip-danger" data-i18n="chipHigh1"></span><span class="chip chip-warn" data-i18n="chipMed2"></span><span class="chip chip-slate" data-i18n="chipEst"></span></div>
             </div>
             <div class="surface p-5 surface-hover">
               <p class="eyebrow" data-i18n="kpiVerify"></p>
@@ -825,6 +883,64 @@
                     <p class="mt-1.5 leading-relaxed" data-i18n="f3Rec"></p>
                   </div>
                 </div>
+              </article>
+
+              <!-- Finding 4: Logbook Detective -->
+              <article class="surface surface-hover overflow-hidden">
+                <div class="p-5 md:p-6">
+                  <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="chip chip-warn"><span class="dot bg-amber-500"></span><span data-i18n="sevMed"></span></span>
+                    <span class="chip chip-slate" data-i18n="crossDoc"></span>
+                    <span class="chip chip-warn" data-i18n="verifyChip"></span>
+                  </div>
+                  <h2 class="text-[17px] font-semibold text-ink" data-i18n="f4T"></h2>
+                  <p class="text-[13.5px] text-muted mt-1" data-i18n="f4D"></p>
+                  <div class="mt-4 flex flex-wrap items-center gap-2">
+                    <span class="chip chip-slate" data-i18n="ev3"></span><i data-lucide="arrow-right" class="w-4 h-4 text-muted"></i><span class="chip chip-slate" data-i18n="ev4"></span>
+                  </div>
+                  <p class="text-[11.5px] text-muted mt-2" data-i18n="f4Link"></p>
+                  <div class="mt-5 rounded-lg bg-mint/70 border border-emerald-100 p-4 text-[13px] text-slate-700">
+                    <p class="font-medium text-ink flex items-center gap-2"><i data-lucide="search-check" class="w-4 h-4 text-brand"></i><span data-i18n="recTitle"></span></p>
+                    <p class="mt-1.5 leading-relaxed" data-i18n="f4Rec"></p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Finding 5: Nameplate-to-ROI -->
+              <article class="surface surface-hover overflow-hidden">
+                <div class="p-5 md:p-6">
+                  <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="chip chip-slate" data-i18n="estChip"></span>
+                    <span class="chip chip-warn" data-i18n="assumpChip"></span>
+                    <span class="chip chip-warn" data-i18n="bercTag"></span>
+                  </div>
+                  <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+                    <div>
+                      <h2 class="text-[17px] font-semibold text-ink" data-i18n="f5T"></h2>
+                      <p class="text-[13.5px] text-muted mt-1" data-i18n="f5D"></p>
+                      <div class="mt-3"><span class="chip chip-slate" data-i18n="ev5"></span></div>
+                    </div>
+                    <div class="md:text-right shrink-0 flex md:block gap-6">
+                      <div><p class="eyebrow" data-i18n="roiWaste"></p><p class="mono text-[22px] font-semibold text-ink mt-1">~৳17,167<span class="text-[13px] text-muted font-normal"> <span data-i18n="perMonth"></span></span></p></div>
+                      <div class="md:mt-3"><p class="eyebrow" data-i18n="roiPayback"></p><p class="mono text-[22px] font-semibold text-ink mt-1">~20.4<span class="text-[13px] text-muted font-normal"> <span data-i18n="months"></span></span></p></div>
+                    </div>
+                  </div>
+                  <div class="mt-5 rounded-lg bg-mint/70 border border-emerald-100 p-4 text-[13px] text-slate-700">
+                    <p class="font-medium text-ink flex items-center gap-2"><i data-lucide="search-check" class="w-4 h-4 text-brand"></i><span data-i18n="recTitle"></span></p>
+                    <p class="mt-1.5 leading-relaxed" data-i18n="f5Rec"></p>
+                  </div>
+                </div>
+                <details class="border-t border-line">
+                  <summary class="cursor-pointer px-5 md:px-6 h-12 flex items-center justify-between text-[13px] font-medium text-slate-700 hover:bg-slate-50">
+                    <span data-i18n="calcTitle"></span><i data-lucide="chevron-down" class="chev w-4 h-4 text-muted"></i>
+                  </summary>
+                  <div class="px-5 md:px-6 pb-5 pt-1">
+                    <div class="mono text-[12.5px] text-slate-700 bg-slate-50 border border-line rounded-lg p-4 space-y-1.5">
+                      <p data-i18n="n1"></p><p data-i18n="n2"></p><p data-i18n="n3"></p><p data-i18n="n4"></p><p data-i18n="n5"></p><p data-i18n="n6"></p><p data-i18n="n7"></p>
+                    </div>
+                    <p class="text-[11.5px] text-muted mt-2" data-i18n="calcNote5"></p>
+                  </div>
+                </details>
               </article>
             </div>
 
@@ -1158,27 +1274,80 @@
     // ---------- Translation dictionary (single source of truth) ----------
     const DICT = {
       en: {
-        pageTitle: 'WattBack · Evidence-Based Factory Energy Intelligence',
+        archTitle: 'How WattBack works',
+        arch1T: 'AI perception',
+        arch1B: 'A vision model reads bills, handwritten logbooks and equipment nameplates into strict fields, each with a confidence score.',
+        arch2T: 'Deterministic math',
+        arch2B: 'Fixed code applies BERC tariff rules, equipment ROI physics and kWh per unit. The AI never calculates money.',
+        arch3T: 'Human triage',
+        arch3B: 'You review only flagged anomalies and low-confidence values. Then the evidence report unlocks for a certified auditor.',
+        zPlate_t: 'Equipment nameplates',
+        zPlate_s: 'Photos of motor and pump plates',
+        docBill: 'Utility bill',
+        docLog: 'Operator logbook',
+        docPlate: 'Nameplate',
+        triageNote: '{0} of {1} values auto-accepted (confidence 90% or higher, no anomaly). They stay visible.',
+        s_auto: 'Auto-accepted',
+        flagAnomaly: 'Anomaly flag',
+        logTitle: 'Operator logbook · Line B',
+        logPhoto: 'photo · sample',
+        logNote: 'Illustrative handwritten page, not a real record.',
+        plateTitle: 'AC INDUCTION MOTOR',
+        plateNote: 'Illustrative nameplate photo. The year is partly rusted.',
+        f_logdate: 'Logbook entry date',
+        l_logdate: 'Handwritten page · line 1',
+        f_logevent: 'Logged event',
+        l_logevent: 'Handwritten page · line 2',
+        f_platekw: 'Rated power (kW)',
+        l_platekw: 'Nameplate · row 1',
+        f_plateyear: 'Manufacture year',
+        l_plateyear: 'Nameplate · row 2 · rusted',
+        crossDoc: 'Logbook ↔ bill',
+        ev3: 'Logbook · 14 Oct · relay trip',
+        ev4: 'Bill · line 6 · PF 0.90',
+        f4T: 'The 14 Oct relay trip lines up with the power-factor drop',
+        f4D: 'The handwritten logbook records a tripped capacitor relay on 14 Oct. The bill shows an average power factor of 0.90, below the 0.95 threshold used in this prototype. The two records are linked as a possible cause, not a proven one.',
+        f4Rec: 'Ask the plant engineer to inspect the capacitor bank and relay settings and read the relay trip log. WattBack links the two records. It does not diagnose the fault.',
+        f4Link: 'Linked to finding 1 · no separate saving counted',
+        chipEst: '1 estimate',
+        estChip: 'ROI estimate',
+        assumpChip: 'Assumptions shown',
+        roiWaste: 'Potential waste',
+        roiPayback: 'Payback',
+        months: 'months',
+        f5T: 'Ageing 45 kW motor: an upgrade could pay back in about 20 months',
+        f5D: 'The nameplate gives 45 kW and a 2008 build year. Fixed formulas compare the assumed efficiency of an old motor with a modern one at the sample tariff.',
+        ev5: 'Nameplate · M3 · 45 kW · 2008',
+        f5Rec: 'Have an engineer check the real load, running hours and a supplier quote before any decision. Every input above is an assumption to confirm.',
+        n1: 'Nameplate (read, then confirmed): 45 kW · built 2008 · age 18 years',
+        n2: 'Assumed efficiency: old 88% (age-derated) · new IE3-class 94% (illustrative)',
+        n3: 'Shaft load: 45 × 0.75 = 33.75 kW',
+        n4: 'Input power: 33.75 ÷ 0.88 = 38.352 kW (old) · 33.75 ÷ 0.94 = 35.904 kW (new)',
+        n5: 'Saving: 2.448 kW × 550 h per month = 1,346.4 kWh per month',
+        n6: 'Cost: 1,346.4 kWh × ৳12.75 = ৳17,167 per month (sample rate)',
+        n7: 'Payback: ৳3,50,000 ÷ ৳17,167 = 20.4 months (illustrative price)',
+        calcNote5: 'Efficiency, load factor, running hours, rate and upgrade price are illustrative inputs to confirm. This is not a quotation or a saving guarantee.',
+        pageTitle: 'WattBack · AI-Driven Energy Intelligence & Triage',
         sampleStrong: 'Sample data for interface demonstration only.',
         sampleRest: 'No values on this page are calculated or verified.',
-        tagline: 'Evidence-Based Factory Energy Intelligence',
+        tagline: 'AI-Driven Energy Intelligence & Triage',
         workflow: 'Workflow',
-        navUpload: 'Document upload', navReview: 'Human review', navReport: 'Evidence report', navSdg: 'SDG 7.3 tracker',
+        navUpload: 'Multi-source intake', navReview: 'Human triage', navReport: 'Evidence report', navSdg: 'SDG 7.3 tracker',
         screeningTitle: 'Screening, not an audit',
         screeningBody: 'Findings are possibly avoidable until a certified auditor or factory engineer verifies them.',
-        competitionLine: 'Aethermind 2026 · Category 2.5 · SDG 7.3',
+        competitionLine: 'Team Gigawatt · Aethermind 2026 · Track 2.5 · SDG 7.3',
         openNav: 'Open navigation', langGroup: 'Language',
         themeToDark: 'Switch to dark mode', themeToLight: 'Switch to light mode',
         keysChip: 'Keys 1–4',
-        crumb_upload: 'Document upload', crumb_review: 'Human review', crumb_report: 'Evidence report', crumb_sdg: 'SDG 7.3 tracker',
+        crumb_upload: 'Multi-source intake', crumb_review: 'Human triage', crumb_report: 'Evidence report', crumb_sdg: 'SDG 7.3 tracker',
         stepOf: 'Step {0} of 4',
-        stepLbl1: '01 · Upload', stepLbl2: '02 · Human review', stepLbl3: '03 · Evidence report', stepLbl4: '04 · SDG 7.3',
+        stepLbl1: '01 · Intake', stepLbl2: '02 · Triage', stepLbl3: '03 · Evidence report', stepLbl4: '04 · SDG 7.3',
         profileChip_mill: '33 kV mill · sample', profileChip_lt: 'LT-C workshop · sample',
 
         // Screen 1
-        eyebrow1: 'Step 01 · Document ingestion',
-        h1Upload: 'Upload factory documents',
-        subUpload: 'Bring the bills and records your factory already keeps. Redact account and meter numbers first. WattBack never asks for utility passwords.',
+        eyebrow1: 'Step 01 · Multi-source intake',
+        h1Upload: 'Upload factory evidence',
+        subUpload: 'Bring the bills, handwritten logbooks and equipment nameplate photos your factory already keeps. Redact account and meter numbers first. WattBack never asks for utility passwords.',
         btnSimUpload: 'Run upload demo', btnDemoClear: 'Clear dataset', btnDemoLoad: 'Load sample dataset',
         factoryProfile: 'Factory profile',
         profMillTitle: '33 kV industrial mill', badgeDefault: 'Default sample', badgeSample: 'Sample',
@@ -1187,7 +1356,7 @@
         profNote_mill: 'Staged files and badges follow this profile. Review and report screens always show the 33 kV sample bill.',
         profNote_lt: 'LT-C workshop profile: two bills and one generator log. Review and report screens still show the 33 kV sample bill.',
         zBills_t: 'Utility electricity bills', zBills_s: 'Monthly bills, PDF or photo',
-        zGen_t: 'Backup generator log', zGen_s: 'Fuel litres and running hours',
+        zGen_t: 'Handwritten logbooks', zGen_s: 'Generator, fuel and maintenance diaries (photo or sheet)',
         zProd_t: 'Production output', zProd_s: 'Units produced per month',
         dropHint: 'Drag files here, or click to choose',
         noFiles: 'No files staged',
@@ -1200,10 +1369,10 @@
         btnToReview: 'Continue to human review',
 
         // Screen 2
-        eyebrow2: 'Step 02 · Human-in-the-loop verification',
-        h1Review: 'Check every value against its source',
-        subReview: 'AI reads and notices, fixed formulas decide money, and a person confirms every value. Nothing moves forward unreviewed.',
-        btnApproveAll: 'Approve all 4',
+        eyebrow2: 'Step 02 · Human triage',
+        h1Review: 'Review only what the system flagged',
+        subReview: 'AI reads and flags, fixed formulas decide money, and a person confirms every flagged value. High-confidence values are auto-accepted and stay visible.',
+        btnApproveAll: 'Approve all flagged',
         telemetry: 'Corrections logged: {0}',
         zoomIn: 'Zoom in', zoomOut: 'Zoom out', clearHL: 'Clear highlights',
         billTitle: 'Electricity bill · Industrial consumer',
@@ -1217,14 +1386,14 @@
         valSample: 'sample',
         billNote: 'Redacted bars stand in for consumer identifiers. All values are sample data.',
         viewerHint: 'Hover a field on the right to locate its line on the document.',
-        extracted: 'Extracted fields', reviewedCount: '{0} of 4 reviewed',
+        extracted: 'Extracted fields', reviewedCount: '{0} of {1} flagged reviewed',
         f_pf: 'Power factor', f_peak: 'Peak units (kWh)', f_off: 'Off-peak units (kWh)', f_load: 'Sanctioned load (kW)',
         l_pf: 'Line 6', l_peak: 'Line 9 · 5–11 PM', l_off: 'Line 10 · 11 PM–5 PM', l_load: 'Line 1',
         sConf: 'Sample confidence', lowConf: 'Low confidence',
         s_pending: 'Pending', s_approved: 'Approved', s_corrected: 'Corrected',
         btnCorrect: 'Correct', btnApprove: 'Approve', btnApproved: 'Approved',
         runChecks: 'Run deterministic checks',
-        unlockNote: 'Unlocks when all four values are approved or corrected.',
+        unlockNote: 'Unlocks when all flagged values are approved or corrected.',
 
         // Screen 3
         eyebrow3: 'Step 03 · Auditable evidence report',
@@ -1240,7 +1409,7 @@
         perUnit: 'kWh/unit',
         reconMath: '(83,300 + 14,100) ÷ 102,500 ≈ 0.95 kWh/unit · sample arithmetic, explanation only',
         kpiAvoid: 'Potentially avoidable', perMonth: '/ month', kpiAvoidSub: 'Sample total of two cost findings · not verified',
-        kpiOpen: 'Open findings', toReview: 'to review', chipHigh1: '1 high', chipMed2: '2 medium',
+        kpiOpen: 'Open findings', toReview: 'to review', chipHigh1: '1 high', chipMed2: '3 medium',
         kpiVerify: 'Verification status', kpiVerifyV: 'Pending engineer or certified auditor sign-off',
         kpiVerifyS: 'No finding is closed in this prototype',
         sevHigh: 'High severity', sevMed: 'Medium severity',
@@ -1273,7 +1442,7 @@
         kFact: 'Fact', kFactT: 'Printed on a source document. Still needs a human check on the original.',
         kFinding: 'Finding', kFindingT: 'A rule or pattern suggests a possible avoidable cost. Not confirmed until verified.',
         footerDisclaimer: 'WattBack is a screening tool, not a certified energy audit. It does not guarantee savings.',
-        footerSub: 'Static interface prototype for Aethermind 2026 · Interface and documentation only · Sample data throughout',
+        footerSub: 'Team Gigawatt · Static interface prototype for Aethermind 2026 · Interface and documentation only · Sample data throughout',
         footerKeys: 'Keys 1–4 switch screens · Esc closes dialogs',
 
         // Screen 4
@@ -1346,26 +1515,79 @@
       },
 
       bn: {
-        pageTitle: 'WattBack · প্রমাণভিত্তিক কারখানা জ্বালানি বুদ্ধিমত্তা',
+        archTitle: 'WattBack যেভাবে কাজ করে',
+        arch1T: 'এআই শনাক্তকরণ',
+        arch1B: 'একটি ভিশন মডেল বিল, হাতে লেখা লগবুক ও যন্ত্রের নেমপ্লেট পড়ে নির্দিষ্ট ঘরে সাজায় এবং প্রতিটি মানের সঙ্গে আস্থার স্কোর দেয়।',
+        arch2T: 'নির্ধারিত গণিত',
+        arch2B: 'স্থির কোড BERC ট্যারিফ নিয়ম, যন্ত্র বদলের ROI-র পদার্থবিদ্যা ও প্রতি ইউনিটে kWh হিসাব করে। এআই কখনও টাকার হিসাব করে না।',
+        arch3T: 'মানব ট্রায়াজ',
+        arch3B: 'আপনি শুধু চিহ্নিত অসঙ্গতি ও কম আস্থার মান দেখবেন। তারপর সনদপ্রাপ্ত নিরীক্ষকের জন্য প্রমাণ প্রতিবেদন খুলে যায়।',
+        zPlate_t: 'যন্ত্রের নেমপ্লেট',
+        zPlate_s: 'মোটর ও পাম্পের প্লেটের ছবি',
+        docBill: 'বিদ্যুৎ বিল',
+        docLog: 'অপারেটর লগবুক',
+        docPlate: 'নেমপ্লেট',
+        triageNote: '{1}টির মধ্যে {0}টি মান স্বয়ংক্রিয়ভাবে গৃহীত (আস্থা 90% বা বেশি, কোনো অসঙ্গতি নেই)। সেগুলো দৃশ্যমান থাকে।',
+        s_auto: 'স্বয়ংক্রিয় গৃহীত',
+        flagAnomaly: 'অসঙ্গতি চিহ্ন',
+        logTitle: 'অপারেটর লগবুক · লাইন B',
+        logPhoto: 'ছবি · নমুনা',
+        logNote: 'দৃষ্টান্তমূলক হাতে লেখা পাতা, আসল নথি নয়।',
+        plateTitle: 'AC ইনডাকশন মোটর',
+        plateNote: 'দৃষ্টান্তমূলক নেমপ্লেটের ছবি। বছরটি আংশিক মরচে পড়া।',
+        f_logdate: 'লগবুকের তারিখ',
+        l_logdate: 'হাতে লেখা পাতা · লাইন 1',
+        f_logevent: 'লিপিবদ্ধ ঘটনা',
+        l_logevent: 'হাতে লেখা পাতা · লাইন 2',
+        f_platekw: 'রেটেড ক্ষমতা (kW)',
+        l_platekw: 'নেমপ্লেট · সারি 1',
+        f_plateyear: 'তৈরির বছর',
+        l_plateyear: 'নেমপ্লেট · সারি 2 · মরচে পড়া',
+        crossDoc: 'লগবুক ↔ বিল',
+        ev3: 'লগবুক · 14 অক্টো · রিলে ট্রিপ',
+        ev4: 'বিল · লাইন 6 · PF 0.90',
+        f4T: '14 অক্টোবরের রিলে ট্রিপ পাওয়ার ফ্যাক্টর পতনের সঙ্গে মিলে যায়',
+        f4D: 'হাতে লেখা লগবুকে 14 অক্টোবর ক্যাপাসিটর রিলে ট্রিপ করার কথা আছে। বিলে গড় পাওয়ার ফ্যাক্টর 0.90, যা এই প্রোটোটাইপের 0.95 সীমার নিচে। দুটি নথি সম্ভাব্য কারণ হিসেবে যুক্ত, প্রমাণিত কারণ হিসেবে নয়।',
+        f4Rec: 'প্ল্যান্ট ইঞ্জিনিয়ারকে ক্যাপাসিটর ব্যাংক ও রিলে সেটিং দেখতে এবং রিলে ট্রিপ লগ পড়তে বলুন। WattBack দুটি নথি যুক্ত করে, ত্রুটি নির্ণয় করে না।',
+        f4Link: 'ফলাফল 1-এর সঙ্গে যুক্ত · আলাদা সাশ্রয় গোনা হয়নি',
+        chipEst: '1টি অনুমান',
+        estChip: 'ROI অনুমান',
+        assumpChip: 'অনুমান দেখানো আছে',
+        roiWaste: 'সম্ভাব্য অপচয়',
+        roiPayback: 'ফেরত পাওয়ার সময়',
+        months: 'মাস',
+        f5T: 'পুরোনো 45 kW মোটর: বদলালে প্রায় 20 মাসে খরচ উঠতে পারে',
+        f5D: 'নেমপ্লেটে 45 kW ও 2008 সালের তৈরির বছর আছে। স্থির সূত্র পুরোনো মোটরের ধরে নেওয়া দক্ষতার সঙ্গে আধুনিক মোটরের তুলনা করে নমুনা ট্যারিফে।',
+        ev5: 'নেমপ্লেট · M3 · 45 kW · 2008',
+        f5Rec: 'সিদ্ধান্তের আগে ইঞ্জিনিয়ার দিয়ে আসল লোড, চলার ঘণ্টা ও সরবরাহকারীর দর যাচাই করান। উপরের প্রতিটি মান নিশ্চিত করার মতো অনুমান।',
+        n1: 'নেমপ্লেট (পড়া ও নিশ্চিত): 45 kW · 2008 সালে তৈরি · বয়স 18 বছর',
+        n2: 'ধরে নেওয়া দক্ষতা: পুরোনো 88% (বয়স অনুযায়ী কমানো) · নতুন IE3-শ্রেণি 94% (দৃষ্টান্ত)',
+        n3: 'শ্যাফট লোড: 45 × 0.75 = 33.75 kW',
+        n4: 'ইনপুট ক্ষমতা: 33.75 ÷ 0.88 = 38.352 kW (পুরোনো) · 33.75 ÷ 0.94 = 35.904 kW (নতুন)',
+        n5: 'সাশ্রয়: 2.448 kW × মাসে 550 ঘণ্টা = মাসে 1,346.4 kWh',
+        n6: 'খরচ: 1,346.4 kWh × ৳12.75 = মাসে ৳17,167 (নমুনা হার)',
+        n7: 'ফেরত পাওয়ার সময়: ৳3,50,000 ÷ ৳17,167 = 20.4 মাস (দৃষ্টান্ত দাম)',
+        calcNote5: 'দক্ষতা, লোড ফ্যাক্টর, চলার ঘণ্টা, হার ও বদলের দাম দৃষ্টান্তমূলক ইনপুট, যা নিশ্চিত করতে হবে। এটি কোনো দরপত্র বা সাশ্রয়ের নিশ্চয়তা নয়।',
+        pageTitle: 'WattBack · এআই-চালিত জ্বালানি বুদ্ধিমত্তা ও ট্রায়াজ',
         sampleStrong: 'শুধু ইন্টারফেস প্রদর্শনের জন্য নমুনা তথ্য।',
         sampleRest: 'এই পাতার কোনো মান হিসাব বা যাচাই করা হয়নি।',
-        tagline: 'প্রমাণভিত্তিক কারখানা জ্বালানি বুদ্ধিমত্তা',
+        tagline: 'এআই-চালিত জ্বালানি বুদ্ধিমত্তা ও ট্রায়াজ',
         workflow: 'কর্মপ্রবাহ',
-        navUpload: 'নথি আপলোড', navReview: 'মানব যাচাই', navReport: 'প্রমাণভিত্তিক প্রতিবেদন', navSdg: 'SDG 7.3 ট্র্যাকার',
+        navUpload: 'বহু-উৎস সংগ্রহ', navReview: 'মানব ট্রায়াজ', navReport: 'প্রমাণভিত্তিক প্রতিবেদন', navSdg: 'SDG 7.3 ট্র্যাকার',
         screeningTitle: 'এটি স্ক্রিনিং, নিরীক্ষা নয়',
         screeningBody: 'সনদপ্রাপ্ত নিরীক্ষক বা কারখানার প্রকৌশলী যাচাই না করা পর্যন্ত প্রতিটি ফলাফল সম্ভাব্য এড়ানোযোগ্য হিসেবে গণ্য হবে।',
-        competitionLine: 'Aethermind 2026 · ক্যাটাগরি 2.5 · SDG 7.3',
+        competitionLine: 'টিম Gigawatt · Aethermind 2026 · ট্র্যাক 2.5 · SDG 7.3',
         openNav: 'নেভিগেশন খুলুন', langGroup: 'ভাষা',
         themeToDark: 'ডার্ক মোডে যান', themeToLight: 'লাইট মোডে যান',
         keysChip: 'কী 1–4',
-        crumb_upload: 'নথি আপলোড', crumb_review: 'মানব যাচাই', crumb_report: 'প্রমাণভিত্তিক প্রতিবেদন', crumb_sdg: 'SDG 7.3 ট্র্যাকার',
+        crumb_upload: 'বহু-উৎস সংগ্রহ', crumb_review: 'মানব ট্রায়াজ', crumb_report: 'প্রমাণভিত্তিক প্রতিবেদন', crumb_sdg: 'SDG 7.3 ট্র্যাকার',
         stepOf: 'ধাপ {0} / 4',
-        stepLbl1: '01 · আপলোড', stepLbl2: '02 · মানব যাচাই', stepLbl3: '03 · প্রমাণ প্রতিবেদন', stepLbl4: '04 · SDG 7.3',
+        stepLbl1: '01 · সংগ্রহ', stepLbl2: '02 · ট্রায়াজ', stepLbl3: '03 · প্রমাণ প্রতিবেদন', stepLbl4: '04 · SDG 7.3',
         profileChip_mill: '33 kV মিল · নমুনা', profileChip_lt: 'LT-C ওয়ার্কশপ · নমুনা',
 
-        eyebrow1: 'ধাপ 01 · নথি গ্রহণ',
-        h1Upload: 'কারখানার নথি আপলোড করুন',
-        subUpload: 'কারখানার যে বিল ও রেকর্ড ইতোমধ্যে রাখা হয়, সেগুলো দিন। আগে হিসাব ও মিটার নম্বর মুছে ফেলুন। WattBack কখনো বিদ্যুৎ সংস্থার পাসওয়ার্ড চায় না।',
+        eyebrow1: 'ধাপ 01 · বহু-উৎস নথি সংগ্রহ',
+        h1Upload: 'কারখানার প্রমাণ আপলোড করুন',
+        subUpload: 'আপনার কারখানার বিল, হাতে লেখা লগবুক ও যন্ত্রের নেমপ্লেটের ছবি নিয়ে আসুন। আগে অ্যাকাউন্ট ও মিটার নম্বর মুছে দিন। WattBack কখনও ইউটিলিটি পাসওয়ার্ড চায় না।',
         btnSimUpload: 'আপলোড ডেমো চালান', btnDemoClear: 'ডেটাসেট মুছুন', btnDemoLoad: 'নমুনা ডেটাসেট লোড করুন',
         factoryProfile: 'কারখানার প্রোফাইল',
         profMillTitle: '33 kV শিল্প মিল', badgeDefault: 'ডিফল্ট নমুনা', badgeSample: 'নমুনা',
@@ -1374,7 +1596,7 @@
         profNote_mill: 'নির্বাচিত প্রোফাইল অনুযায়ী নথির তালিকা ও চিহ্ন বদলায়। যাচাই ও প্রতিবেদন পাতায় সব সময় 33 kV নমুনা বিল দেখানো হয়।',
         profNote_lt: 'LT-C ওয়ার্কশপ প্রোফাইল: দুটি বিল ও একটি জেনারেটর লগ। যাচাই ও প্রতিবেদন পাতায় এখনও 33 kV নমুনা বিল দেখানো হয়।',
         zBills_t: 'বিদ্যুৎ বিল', zBills_s: 'মাসিক বিল, PDF বা ছবি',
-        zGen_t: 'ব্যাকআপ জেনারেটর লগ', zGen_s: 'জ্বালানির লিটার ও চালুর ঘণ্টা',
+        zGen_t: 'হাতে লেখা লগবুক', zGen_s: 'জেনারেটর, জ্বালানি ও রক্ষণাবেক্ষণের ডায়েরি (ছবি বা শিট)',
         zProd_t: 'উৎপাদনের পরিমাণ', zProd_s: 'মাসে উৎপাদিত ইউনিট',
         dropHint: 'ফাইল এখানে টেনে আনুন, অথবা বেছে নিতে ক্লিক করুন',
         noFiles: 'কোনো ফাইল যুক্ত করা হয়নি',
@@ -1386,10 +1608,10 @@
         trust3T: 'নিয়মের সংস্করণ দেখানো হয়', trust3B: 'প্রতিটি ফলাফলে ব্যবহৃত BERC নিয়মের অবস্থা দেখানো হয়।',
         btnToReview: 'মানব যাচাইয়ে এগিয়ে যান',
 
-        eyebrow2: 'ধাপ 02 · মানব যাচাইকরণ',
-        h1Review: 'প্রতিটি মান তার উৎসের সঙ্গে মিলিয়ে দেখুন',
-        subReview: 'AI পড়ে ও লক্ষ করে, নির্দিষ্ট সূত্র টাকার হিসাব করে, এবং একজন ব্যক্তি প্রতিটি মান নিশ্চিত করেন। যাচাই ছাড়া কিছুই এগোয় না।',
-        btnApproveAll: 'সব 4টি অনুমোদন করুন',
+        eyebrow2: 'ধাপ 02 · মানব ট্রায়াজ',
+        h1Review: 'শুধু যা চিহ্নিত হয়েছে তা যাচাই করুন',
+        subReview: 'এআই পড়ে ও চিহ্নিত করে, স্থির সূত্র টাকার হিসাব ঠিক করে, আর একজন মানুষ প্রতিটি চিহ্নিত মান নিশ্চিত করেন। বেশি আস্থার মান স্বয়ংক্রিয়ভাবে গৃহীত হয় ও দৃশ্যমান থাকে।',
+        btnApproveAll: 'চিহ্নিত সবগুলো অনুমোদন',
         telemetry: 'সংশোধন লগ: {0}',
         zoomIn: 'বড় করুন', zoomOut: 'ছোট করুন', clearHL: 'হাইলাইট সরান',
         billTitle: 'বিদ্যুৎ বিল · শিল্প গ্রাহক',
@@ -1403,14 +1625,14 @@
         valSample: 'নমুনা',
         billNote: 'কালো দাগগুলো গ্রাহক শনাক্তকারী তথ্যের জায়গায় বসানো হয়েছে। সব মান নমুনা।',
         viewerHint: 'ডানদিকের কোনো ঘরে হভার করলে নথিতে তার লাইন দেখাবে।',
-        extracted: 'নিষ্কাশিত তথ্য', reviewedCount: '4টির মধ্যে {0}টি যাচাই হয়েছে',
+        extracted: 'নিষ্কাশিত তথ্য', reviewedCount: '{1}টি চিহ্নিতের মধ্যে {0}টি যাচাই হয়েছে',
         f_pf: 'পাওয়ার ফ্যাক্টর', f_peak: 'পিক আওয়ারে ইউনিট (kWh)', f_off: 'অফ-পিক ইউনিট (kWh)', f_load: 'চুক্তিকৃত লোড (kW)',
         l_pf: 'লাইন 6', l_peak: 'লাইন 9 · বিকাল 5–রাত 11টা', l_off: 'লাইন 10 · রাত 11টা–বিকাল 5টা', l_load: 'লাইন 1',
         sConf: 'নমুনা আস্থার মাত্রা', lowConf: 'কম আস্থা',
         s_pending: 'অপেক্ষমাণ', s_approved: 'অনুমোদিত', s_corrected: 'সংশোধিত',
         btnCorrect: 'সংশোধন', btnApprove: 'অনুমোদন', btnApproved: 'অনুমোদিত',
         runChecks: 'নির্ধারিত যাচাই চালান',
-        unlockNote: 'চারটি মান অনুমোদিত বা সংশোধিত হলে এই বোতাম সক্রিয় হবে।',
+        unlockNote: 'সব চিহ্নিত মান অনুমোদিত বা সংশোধিত হলে খুলবে।',
 
         eyebrow3: 'ধাপ 03 · নিরীক্ষাযোগ্য প্রমাণভিত্তিক প্রতিবেদন',
         h1Report: 'কোন ব্যয় এড়ানো সম্ভব, এবং কেন',
@@ -1425,7 +1647,7 @@
         perUnit: 'kWh/ইউনিট',
         reconMath: '(83,300 + 14,100) ÷ 102,500 ≈ 0.95 kWh/ইউনিট · নমুনা হিসাব, শুধু ব্যাখ্যার জন্য',
         kpiAvoid: 'সম্ভাব্য এড়ানোযোগ্য ব্যয়', perMonth: '/ মাস', kpiAvoidSub: 'দুটি ব্যয় ফলাফলের নমুনা যোগফল · যাচাই করা হয়নি',
-        kpiOpen: 'খোলা ফলাফল', toReview: 'পর্যালোচনার জন্য', chipHigh1: '1 উচ্চ', chipMed2: '2 মাঝারি',
+        kpiOpen: 'খোলা ফলাফল', toReview: 'পর্যালোচনার জন্য', chipHigh1: '1 উচ্চ', chipMed2: '3 মাঝারি',
         kpiVerify: 'যাচাইয়ের অবস্থা', kpiVerifyV: 'কারখানার প্রকৌশলী বা সনদপ্রাপ্ত নিরীক্ষকের স্বাক্ষর বাকি',
         kpiVerifyS: 'এই প্রোটোটাইপে কোনো ফলাফল বন্ধ করা হয়নি',
         sevHigh: 'উচ্চ গুরুত্ব', sevMed: 'মাঝারি গুরুত্ব',
@@ -1458,7 +1680,7 @@
         kFact: 'তথ্য', kFactT: 'মূল নথিতে ছাপা। তবুও মূল নথির সঙ্গে মানুষের যাচাই দরকার।',
         kFinding: 'ফলাফল', kFindingT: 'একটি নিয়ম বা ধরন সম্ভাব্য এড়ানোযোগ্য ব্যয়ের ইঙ্গিত দেয়। যাচাই না হওয়া পর্যন্ত নিশ্চিত নয়।',
         footerDisclaimer: 'WattBack একটি স্ক্রিনিং টুল, সনদপ্রাপ্ত জ্বালানি নিরীক্ষা নয়। এটি সাশ্রয়ের নিশ্চয়তা দেয় না।',
-        footerSub: 'Aethermind 2026-এর জন্য স্থির ইন্টারফেস প্রোটোটাইপ · শুধু ইন্টারফেস ও নথি · সর্বত্র নমুনা তথ্য',
+        footerSub: 'টিম Gigawatt · Aethermind 2026-এর জন্য স্থির ইন্টারফেস প্রোটোটাইপ · শুধু ইন্টারফেস ও ডকুমেন্টেশন · সব তথ্য নমুনা',
         footerKeys: 'কী 1–4 দিয়ে পাতা বদলান · Esc দিয়ে ডায়ালগ বন্ধ',
 
         eyebrow4: 'ধাপ 04 · জাতিসংঘ SDG লক্ষ্যমাত্রা 7.3',
@@ -1674,14 +1896,16 @@
       mill: {
         files: {
           bills: [['Oct_2026_33kV_Bill_Redacted.pdf', 'PDF'], ['Sep_2026_Bill.pdf', 'PDF'], ['Aug_2026_Bill.pdf', 'PDF']],
-          gen: [['Diesel_Gen_Log_Q3.xlsx', 'XLSX']],
+          gen: [['Operator_Logbook_14Oct_photo.jpg', 'JPG'], ['Diesel_Gen_Log_Q3.xlsx', 'XLSX']],
+          plate: [['Motor_M3_Nameplate.jpg', 'JPG'], ['Pump_P1_Nameplate.jpg', 'JPG']],
           prod: [['Production_Units_Oct2026.csv', 'CSV']]
         }
       },
       lt: {
         files: {
           bills: [['Oct_2026_LT-C_Bill_Redacted.pdf', 'PDF'], ['Sep_2026_LT-C_Bill.pdf', 'PDF']],
-          gen: [['Workshop_Gen_Log_Q3.csv', 'CSV']],
+          gen: [['Workshop_Gen_Log_Q3.csv', 'CSV'], ['Workshop_Logbook_photo.jpg', 'JPG']],
+          plate: [['Lathe_Motor_Nameplate.jpg', 'JPG']],
           prod: [['Workshop_Output_Oct2026.csv', 'CSV']]
         }
       }
@@ -1689,6 +1913,7 @@
     const ZONES = {
       bills: { icon: 'zap', accent: 'bg-mint text-brand' },
       gen: { icon: 'fuel', accent: 'bg-amber-50 text-warn' },
+      plate: { icon: 'tag', accent: 'bg-mint text-brand' },
       prod: { icon: 'factory', accent: 'bg-slate-100 text-slate-600' }
     };
 
@@ -1711,7 +1936,7 @@
 
     function renderZones() {
       const set = PROFILES[profile].files;
-      $('#zones').innerHTML = ['bills', 'gen', 'prod'].map(key => {
+      $('#zones').innerHTML = ['bills', 'gen', 'plate', 'prod'].map(key => {
         const z = ZONES[key];
         const files = demoOn ? set[key] : [];
         const rows = files.length ? files.map(([name, ty]) => {
@@ -1804,15 +2029,23 @@
     }
 
     // ---------- Screen 2: review ----------
+    let doc = 'bill';
+    const DOCNAMES = { bill: 'Oct_2026_33kV_Bill_Redacted.pdf', log: 'Operator_Logbook_14Oct_photo.jpg', plate: 'Motor_M3_Nameplate.jpg' };
     const FIELDS = [
-      { key: 'pf',   hl: 'pf',   value: '0.90',   conf: 97 },
-      { key: 'peak', hl: 'peak', value: '10,000', conf: 93 },
-      { key: 'off',  hl: 'off',  value: '73,300', conf: 84 },
-      { key: 'load', hl: 'load', value: '150',    conf: 96 }
+      { key: 'pf',        hl: 'pf',        doc: 'bill',  value: '0.90',   conf: 97, flag: true },
+      { key: 'peak',      hl: 'peak',      doc: 'bill',  value: '10,000', conf: 93 },
+      { key: 'off',       hl: 'off',       doc: 'bill',  value: '73,300', conf: 84 },
+      { key: 'load',      hl: 'load',      doc: 'bill',  value: '150',    conf: 96 },
+      { key: 'logdate',   hl: 'logdate',   doc: 'log',   value: '14/10/26', conf: 86 },
+      { key: 'logevent',  hl: 'logevent',  doc: 'log',   value: 'Capacitor relay tripped', conf: 93, flag: true },
+      { key: 'platekw',   hl: 'platekw',   doc: 'plate', value: '45',     conf: 96 },
+      { key: 'plateyear', hl: 'plateyear', doc: 'plate', value: '2008',   conf: 78 }
     ];
+    // Triage rule: a value needs a person only if its confidence is under 90% or it carries an anomaly flag.
+    const needsReview = f => f.conf < 90 || !!f.flag;
     const reviewState = {};
     let corrections = 0;
-    FIELDS.forEach(f => reviewState[f.key] = { status: 'pending', original: f.value.replace(/\s/g, ''), current: f.value, loggedCorrection: false });
+    FIELDS.forEach(f => reviewState[f.key] = { status: needsReview(f) ? 'pending' : 'auto', original: f.value, current: f.value, loggedCorrection: false });
 
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const chipHTML = st => st === 'approved' ? `<span class="chip chip-mint"><i data-lucide="check" class="w-3 h-3"></i>${t('s_approved')}</span>`
@@ -1828,11 +2061,12 @@
       lucide.createIcons();
     }
     function renderFields() {
-      $('#fields').innerHTML = FIELDS.map(f => {
+      $('#fields').innerHTML = FIELDS.filter(f => f.doc === doc).map(f => {
         const s = reviewState[f.key];
         const st = s.status;
+        if (st === 'auto') return `<div class="field surface px-4 py-3 flex items-center justify-between gap-3" data-hl="${f.hl}"><div class="min-w-0"><p class="text-[13px] font-medium text-ink">${t('f_' + f.key)}</p><p class="mono text-[12.5px] text-muted truncate">${esc(s.current)}</p></div><div class="flex items-center gap-2 shrink-0"><span class="mono text-[11.5px] text-muted">${f.conf}%</span><span class="chip chip-mint"><i data-lucide="check" class="w-3 h-3"></i>${t('s_auto')}</span></div></div>`;
         const chip = chipHTML(st);
-        const low = f.conf < 90 ? `<span class="chip chip-warn">${t('lowConf')}</span>` : '';
+        const low = (f.conf < 90 ? `<span class="chip chip-warn">${t('lowConf')}</span>` : '') + (f.flag ? `<span class="chip chip-danger">${t('flagAnomaly')}</span>` : '');
         return `
           <div class="field surface surface-hover p-4" data-hl="${f.hl}">
             <div class="flex items-start justify-between gap-3">
@@ -1889,12 +2123,18 @@
     }
 
     function updateReviewUI(rerender = true) {
-      const reviewed = FIELDS.filter(f => ['approved', 'corrected'].includes(reviewState[f.key].status)).length;
-      $('#confirmCount').textContent = t('reviewedCount', reviewed);
-      $('#progressBar').style.width = `${(reviewed / 4) * 100}%`;
+      const req = FIELDS.filter(needsReview);
+      const reviewed = req.filter(f => ['approved', 'corrected'].includes(reviewState[f.key].status)).length;
+      $('#confirmCount').textContent = t('reviewedCount', reviewed, req.length);
+      $('#progressBar').style.width = `${(reviewed / req.length) * 100}%`;
+      $('#triageNote').textContent = t('triageNote', FIELDS.length - req.length, FIELDS.length);
+      $$('#docTabs [data-doc]').forEach(b => {
+        const n = req.filter(f => f.doc === b.dataset.doc && reviewState[f.key].status === 'pending').length;
+        $('.tabn', b).textContent = n ? n : '✓';
+      });
       $('#telemetry').innerHTML = `<i data-lucide="activity" class="w-3.5 h-3.5"></i>${t('telemetry', corrections)}`;
       const cta = $('#runChecks');
-      const ready = reviewed === 4;
+      const ready = reviewed === req.length;
       cta.disabled = !ready;
       cta.innerHTML = ready
         ? `<i data-lucide="play" class="w-4 h-4"></i>${t('runChecks')}`
@@ -1929,23 +2169,33 @@
     function positionHighlights() {
       // Skip while the review screen is hidden (hidden elements measure as zero).
       if (current !== 'review') return;
-      $$('.bbox').forEach(box => {
-        const row = $(`#billPage tr[data-row="${box.dataset.target}"]`);
+      $$('.doc-page:not(.hidden) .bbox').forEach(box => {
+        const page = box.closest('.doc-page');
+        const row = page.querySelector(`[data-row="${box.dataset.target}"]`);
         if (!row) return;
-        const pos = offsetWithin(row, billPage);
+        const pos = offsetWithin(row, page);
         box.style.left = pos.x + 'px';
         box.style.top = pos.y + 'px';
         box.style.width = row.offsetWidth + 'px';
         box.style.height = row.offsetHeight + 'px';
       });
     }
+    function setDoc(d) {
+      doc = d;
+      $$('.doc-page').forEach(p => p.classList.toggle('hidden', p.dataset.doc !== d));
+      $$('#docTabs [data-doc]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.doc === d)));
+      $('#docName').textContent = DOCNAMES[d];
+      renderFields();
+      positionHighlights();
+    }
+    $$('#docTabs [data-doc]').forEach(b => b.addEventListener('click', () => setDoc(b.dataset.doc)));
     window.addEventListener('resize', positionHighlights);
     if (document.fonts) document.fonts.ready.then(positionHighlights);
 
     let zoom = 100;
     const billPage = $('#billPage');
     function applyZoom() {
-      billPage.style.transform = `scale(${zoom / 100})`;
+      $$('.doc-page').forEach(p => { p.style.transform = `scale(${zoom / 100})`; });
       const sz = $('#billSizer'); sz.style.width = `${480 * zoom / 100}px`; sz.style.height = `${640 * zoom / 100}px`;
       $('#zoomLabel').textContent = `${zoom}%`;
     }
