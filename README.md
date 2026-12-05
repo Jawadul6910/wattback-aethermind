@@ -42,7 +42,7 @@ You do not need to install any dependencies, `npm` packages, or backend servers 
 
 | Deliverable | Platform | Access Link |
 | :--- | :--- | :--- |
-| **Live Static Prototype** | GitHub Pages / Vercel | [Launch Interactive Demo](<ADD_LIVE_DEMO_URL>) |
+| **Live Static Prototype** | GitHub Pages / Vercel | [Launch Interactive Demo]([<ADD_LIVE_DEMO_URL>](https://wattback-aethermind.vercel.app/)) |
 | **3-Minute Video Pitch** | YouTube | [Watch Pitch Video](<ADD_YOUTUBE_URL>) |
 | **Lean Canvas & Pitch Deck** | Google Drive (PDF) | [View Pitch Deck](<ADD_GOOGLE_DRIVE_PDF_URL>) |
 
