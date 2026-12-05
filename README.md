@@ -31,4 +31,28 @@ You do not need to install any dependencies, `npm` packages, or backend servers 
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/Jawadul6910/wattback-aethermind.git](https://github.com/Jawadul6910/wattback-aethermind.git)
+   git clone https://github.com/Jawadul6910/wattback-aethermind.git
+   cd wattback-aethermind
+   ```
+2. Open `index.html` directly in any modern browser to interact with the Round 1 static prototype.
+
+---
+
+## 4. Round 1 Deliverables
+
+| Deliverable | Platform | Access Link |
+| :--- | :--- | :--- |
+| **Live Static Prototype** | GitHub Pages / Vercel | [Launch Interactive Demo](<ADD_LIVE_DEMO_URL>) |
+| **3-Minute Video Pitch** | YouTube | [Watch Pitch Video](<ADD_YOUTUBE_URL>) |
+| **Lean Canvas & Pitch Deck** | Google Drive (PDF) | [View Pitch Deck](<ADD_GOOGLE_DRIVE_PDF_URL>) |
+
+---
+
+## 5. AI Tool Disclosure
+
+In compliance with the **Aethermind 2026 Official Rulebook (Section 7.2)**, all AI tools used in preparing the Round 1 submission are disclosed below.
+
+| Tool | Scope | Purpose |
+| :--- | :--- | :--- |
+| `<e.g., Gemini / Claude / ChatGPT>` | Code & Documentation | Assisted with frontend UI prototyping, bilingual (`EN` / `বাংলা`) copy refinement, and documentation formatting. 
+
